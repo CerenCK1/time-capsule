@@ -1,10 +1,13 @@
-import { ArrowLeft, ChevronDown, FileText, Users } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowLeft, ChevronDown, FastForward, FileText, Users } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { apiFetch } from '../api.js'
+import { useAuth } from '../auth.jsx'
 import { useApi } from '../useApi.js'
 import { RESULT_LABELS, label } from '../labels.js'
 import { formatDate } from '../components/student/time.js'
 import ClassSummary from '../components/teacher/ClassSummary.jsx'
-import { Badge, Button, Card, EmptyState, ErrorState, Spinner, StateBadge, cx } from '../components/ui/index.js'
+import { Alert, Badge, Button, Card, EmptyState, ErrorState, Spinner, StateBadge, cx } from '../components/ui/index.js'
 import CapsuleForm from './CapsuleForm.jsx'
 
 // Students answer while the teacher watches, so the page refreshes itself.
@@ -81,6 +84,7 @@ function Stat({ label: text, value, highlight }) {
 }
 
 function Students({ capsuleId }) {
+  const { me } = useAuth()
   const { data, error, loading, reload } = useApi(`/api/capsules/${capsuleId}/students`, REFRESH)
 
   return (
@@ -100,7 +104,11 @@ function Students({ capsuleId }) {
         <ul className="space-y-3">
           {data.map((row) => (
             <li key={row.student.id}>
-              <StudentRow row={row} />
+              <StudentRow row={row}>
+                {me.demo && row.state === 'locked' && (
+                  <OpenNow capsuleId={capsuleId} student={row.student} onDone={reload} />
+                )}
+              </StudentRow>
             </li>
           ))}
         </ul>
@@ -109,7 +117,7 @@ function Students({ capsuleId }) {
   )
 }
 
-function StudentRow({ row }) {
+function StudentRow({ row, children }) {
   const { student, state, responses, analysisId, result, needsReview } = row
   const name = student.name || 'Adsız öğrenci'
   return (
@@ -132,6 +140,7 @@ function StudentRow({ row }) {
           </Button>
         )}
       </div>
+      {children}
       {responses.length > 0 ? (
         <details className="group mt-3">
           <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control text-sm font-semibold text-brand-600 [&::-webkit-details-marker]:hidden">
@@ -150,6 +159,47 @@ function StudentRow({ row }) {
         </p>
       )}
     </Card>
+  )
+}
+
+// Demo mode: treats the opening day as reached, for this student only.
+function OpenNow({ capsuleId, student, onDone }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function openNow() {
+    setBusy(true)
+    setError('')
+    try {
+      await apiFetch('/api/demo/open', {
+        method: 'POST',
+        body: JSON.stringify({ capsuleId, studentId: student.id }),
+      })
+      onDone()
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="mt-3">
+      <Button
+        variant="secondary"
+        icon={FastForward}
+        loading={busy}
+        onClick={openNow}
+        className="w-full sm:w-auto"
+        aria-label={`${student.name || 'Adsız öğrenci'} için açılış gününe git`}
+      >
+        Açılış gününe git
+      </Button>
+      {error && (
+        <Alert tone="danger" className="mt-3">
+          {error}
+        </Alert>
+      )}
+    </div>
   )
 }
 

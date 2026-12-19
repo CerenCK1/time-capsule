@@ -1,13 +1,18 @@
-import { CalendarClock, Plus, School } from 'lucide-react'
+import { useState } from 'react'
+import { CalendarClock, Plus, RotateCcw, School } from 'lucide-react'
 import { Link } from 'react-router'
+import { apiFetch } from '../api.js'
+import { useAuth } from '../auth.jsx'
 import { useApi } from '../useApi.js'
 import { formatDate } from '../components/student/time.js'
 import ReviewList from '../components/teacher/ReviewList.jsx'
-import { Badge, Button, Card, EmptyState, ErrorState, StateBadge } from '../components/ui/index.js'
+import { Alert, Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, StateBadge } from '../components/ui/index.js'
 
 export default function TeacherHome() {
+  const { me } = useAuth()
   const capsules = useApi('/api/capsules')
   const classes = useApi('/api/classes')
+  const [resets, setResets] = useState(0) // remounts the review list, which loads its own data
 
   if (capsules.loading || classes.loading) return <Skeleton />
   if (!capsules.data || !classes.data) {
@@ -31,7 +36,19 @@ export default function TeacherHome() {
           <p className="text-ink-faint">Öğretmen paneli</p>
           <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Kapsüller</h1>
         </div>
-        {hasClass && <NewCapsuleButton />}
+        {hasClass && (
+          <div className="flex flex-wrap gap-3">
+            {me.demo && (
+              <DemoReset
+                onDone={() => {
+                  capsules.reload()
+                  setResets((n) => n + 1)
+                }}
+              />
+            )}
+            <NewCapsuleButton />
+          </div>
+        )}
       </header>
 
       {!hasClass ? (
@@ -53,7 +70,7 @@ export default function TeacherHome() {
             </ul>
           </section>
 
-          <ReviewList />
+          <ReviewList key={resets} />
 
           {capsules.data.length === 0 ? (
             <EmptyState title="Henüz kapsül yok" action={<NewCapsuleButton />}>
@@ -84,6 +101,54 @@ function NewCapsuleButton() {
     <Button as={Link} to="/kapsul/yeni" icon={Plus}>
       Yeni kapsül
     </Button>
+  )
+}
+
+// Takes back the teacher's review decisions, so the next jury member can try them again.
+function DemoReset({ onDone }) {
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function reset() {
+    setBusy(true)
+    setError('')
+    try {
+      await apiFetch('/api/demo/reset', { method: 'POST' })
+      setOpen(false)
+      onDone()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <Button variant="secondary" icon={RotateCcw} onClick={() => setOpen(true)}>
+        Baştan başla
+      </Button>
+      <ConfirmDialog
+        open={open}
+        title="Demoyu baştan başlatalım mı?"
+        confirmLabel="Baştan başla"
+        tone="danger"
+        loading={busy}
+        onConfirm={reset}
+        onCancel={() => {
+          setOpen(false)
+          setError('')
+        }}
+      >
+        <p>Puan onayların, düzeltmelerin ve öneri kararların geri alınır. Kapsüller ve öğrenci yanıtları silinmez.</p>
+        {error && (
+          <Alert tone="danger" className="mt-3">
+            {error}
+          </Alert>
+        )}
+      </ConfirmDialog>
+    </>
   )
 }
 
