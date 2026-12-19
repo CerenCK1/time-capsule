@@ -1,6 +1,19 @@
 import { Router } from 'express';
 import { getStudentCapsule } from '../db/access.js';
 import { studentState } from '../domain/capsuleState.js';
+import { requireRole } from '../middleware/auth.js';
+import { HttpError } from '../middleware/errors.js';
+
+const MAX_TEXT_LENGTH = 4000;
+
+// Why a student in each of these states cannot send a response.
+const CONFLICTS = {
+  locked: ['not_open', 'Kapsül henüz açılmadı. İkinci yanıtını açılış gününde verebilirsin.'],
+  missed: ['missed', 'İlk yanıt verilmediği için bu kapsül kaçırıldı.'],
+  analyzing: ['already_submitted', 'Bu kapsüle iki yanıtını da verdin.'],
+  completed: ['already_submitted', 'Bu kapsüle iki yanıtını da verdin.'],
+  failed: ['already_submitted', 'Bu kapsüle iki yanıtını da verdin.'],
+};
 
 // Published capsules of the student's classes with everything needed to compute the state.
 // Response texts are left out on purpose: see GET /:id.
@@ -18,7 +31,20 @@ const STUDENT_CAPSULES = `
   WHERE s.student_id = ?
 `;
 
-export function capsulesRouter({ db, config, now }) {
+function parseResponse(body) {
+  const text = typeof body.text === 'string' ? body.text.trim() : '';
+  // SQLite counts the length only up to a NUL character, so reject it here.
+  if (!text || text.length > MAX_TEXT_LENGTH || text.includes('\0')) {
+    throw new HttpError(400, 'invalid_input', `Yanıt 1 ile ${MAX_TEXT_LENGTH} karakter arasında olmalı.`);
+  }
+  const { confidence } = body;
+  if (!Number.isInteger(confidence) || confidence < 0 || confidence > 100) {
+    throw new HttpError(400, 'invalid_input', 'Eminlik 0 ile 100 arasında bir tam sayı olmalı.');
+  }
+  return { text, confidence };
+}
+
+export function capsulesRouter({ db, queue, config, now, limits }) {
   const router = Router();
 
   const toStudentJson = (row) => ({
@@ -57,6 +83,35 @@ export function capsulesRouter({ db, config, now }) {
         `).all(id, req.user.id)
       : [];
     res.json({ ...toStudentJson(row), question: row.question, responses });
+  });
+
+  // The server decides the round from the student's state. Runs in one transaction, so a second
+  // response is never saved without its analysis.
+  const submit = db.transaction((studentId, capsuleId, { text, confidence }) => {
+    const row = db.prepare(`${STUDENT_CAPSULES} AND c.id = ?`).get(studentId, capsuleId);
+    const { state } = toStudentJson(row);
+    if (state !== 'active' && state !== 'ready') throw new HttpError(409, ...CONFLICTS[state]);
+
+    const round = state === 'active' ? 1 : 2;
+    const time = now().toISOString();
+    // A capsule opened early with the demo button: date the second response on the opening day.
+    const submittedAt = round === 2 && time < row.opens_at ? row.opens_at : time;
+    db.prepare(`
+      INSERT INTO responses (capsule_id, student_id, round, text, confidence, submitted_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(capsuleId, studentId, round, text, confidence, submittedAt);
+    if (round === 1) return { round, state: 'locked', analysisId: null };
+
+    const { lastInsertRowid } = db.prepare('INSERT INTO analyses (capsule_id, student_id) VALUES (?, ?)')
+      .run(capsuleId, studentId);
+    return { round, state: 'analyzing', analysisId: Number(lastInsertRowid) };
+  });
+
+  router.post('/:id/responses', requireRole('student'), limits.analysis, (req, res) => {
+    const { id } = getStudentCapsule(db, req.user, req.params.id);
+    const result = submit.immediate(req.user.id, id, parseResponse(req.body));
+    if (result.analysisId) queue.enqueue(result.analysisId); // only after the transaction is saved
+    res.status(201).json(result);
   });
 
   return router;
