@@ -38,8 +38,9 @@ export default function StudentHome() {
   }
 
   const list = sortCapsules(capsules.data ?? [])
-  const ready = list.filter((c) => c.state === 'ready')
-  const rest = list.filter((c) => c.state !== 'ready')
+  // One big card only: several opened capsules would push the list off the screen.
+  const ready = list.filter((c) => c.state === 'ready').slice(0, 1)
+  const rest = list.filter((c) => !ready.includes(c))
   const hasClass = (classes.data ?? []).length > 0
   const firstName = (me.name || '').split(' ')[0]
 

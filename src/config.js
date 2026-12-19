@@ -12,6 +12,7 @@ export function loadConfig(env = process.env) {
     firebaseProjectId: env.FIREBASE_PROJECT_ID?.trim() || null,
     dbPath: env.DB_PATH?.trim() || 'data/app.db',
     geminiApiKey: env.GEMINI_API_KEY?.trim() || null,
+    geminiBackupKeys: list(env.GEMINI_BACKUP_KEYS),
     geminiModel: env.GEMINI_MODEL?.trim() || 'gemini-helium',
     demoMode: env.DEMO_MODE?.trim() === 'true',
     teacherUids: list(env.TEACHER_UIDS),

@@ -63,7 +63,7 @@ export default function TeacherHome() {
             <h2 id="classes" className="sr-only">
               Sınıflar
             </h2>
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {classes.data.map((c) => (
                 <li key={c.id}>
                   <ClassCard item={c} />

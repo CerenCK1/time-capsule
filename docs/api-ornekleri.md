@@ -1117,7 +1117,7 @@ Authorization: Bearer <token>
 
 ## Demo
 
-Yalnızca `DEMO_MODE=true` iken vardır, kapalıysa iki uç da `404` döner.
+Yalnızca `DEMO_MODE=true` iken vardır, kapalıysa üç uç da `404` döner.
 
 ### `POST /api/demo/open`
 
@@ -1150,6 +1150,31 @@ Content-Type: application/json
 | Öğrenci başkasını seçti | `403` | `forbidden` | Yalnızca kendi kapsülünü açabilirsin. |
 | Öğretmen öğrenci seçmedi | `400` | `invalid_input` | Bir öğrenci seçin. |
 | Seçilen öğrenci sınıfta değil | `404` | `not_found` | Öğrenci bu sınıfta bulunamadı. |
+
+### `GET /api/demo/sample/:capsuleId`
+
+**Kim:** Öğrenci. "Hazır cevapla doldur" düğmesi bununla formu doldurur. Yanıtı öğrenci gönderir, analizi yine gerçek agent yapar. `active` durumunda ilk, `ready` durumunda ikinci yanıt için hazırlanmış metin döner. Öğrencinin kendi ilk yanıtı dönmez.
+
+**İstek**
+
+```http
+GET /api/demo/sample/2
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "text": "Yer kabuğu levhalardan oluşur. ...",
+  "confidence": 85
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Kapsül kilitli, kaçırılmış veya iki yanıtı da verilmiş | `409` | `not_answerable` | Bu kapsüle şu an yanıt verilemez. |
+| Kapsülün hazır cevabı yok | `404` | `not_found` | Bu kapsül için hazır cevap yok. |
 
 ### `POST /api/demo/reset`
 

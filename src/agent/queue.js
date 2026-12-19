@@ -6,7 +6,7 @@ const MAX_ACTIVE = 2;
 const MAX_ATTEMPTS = 3;
 
 export function createQueue({ db, config, llm = createLlm({
-  apiKey: config.geminiApiKey, model: config.geminiModel,
+  apiKey: config.geminiApiKey, backupKeys: config.geminiBackupKeys, model: config.geminiModel,
 }) }) {
   const pending = [];
   const jobs = new Map();

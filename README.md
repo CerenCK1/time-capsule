@@ -105,7 +105,7 @@ Use the same Firebase project for both applications. Enable email/password and G
 | File | Variables | Purpose |
 |---|---|---|
 | `.env` | `FIREBASE_PROJECT_ID` | Verify Firebase tokens on the server. |
-| `.env` | `GEMINI_API_KEY`, `GEMINI_MODEL` | Run live analyses. Keep the key on the server. |
+| `.env` | `GEMINI_API_KEY`, `GEMINI_BACKUP_KEYS`, `GEMINI_MODEL` | Run live analyses. Optional backup keys take over when the first one fails. Keep the keys on the server. |
 | `.env` | `TEACHER_UIDS`, `DEMO_STUDENT_UIDS` | Comma-separated Firebase UIDs. Seeding requires at least one account per role, with no overlap. The first teacher owns the demo class. |
 | `.env` | `DB_PATH`, `PORT`, `HOST`, `NODE_ENV`, `DEMO_MODE` | SQLite path (default `data/app.db`), server settings and demo flag. Set `HOST=127.0.0.1` for local-only access. |
 | `web/.env` | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` | Firebase web app configuration. |

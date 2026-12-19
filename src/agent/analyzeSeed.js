@@ -1,4 +1,4 @@
-import { demoCapsules, demoClass } from '../db/demoData.js';
+import { demoClasses } from '../db/demoData.js';
 import { createQueue } from './queue.js';
 
 export async function analyzeSeed({ db, config }) {
@@ -13,8 +13,8 @@ export async function analyzeSeed({ db, config }) {
     WHERE k.join_code = ? AND c.title = ? AND u.name = ?
       AND u.firebase_uid IS NULL AND u.role = 'student'
   `);
-  const prepare = db.transaction((title, name) => {
-    const row = lookup.get(demoClass.joinCode, title, name);
+  const prepare = db.transaction((joinCode, title, name) => {
+    const row = lookup.get(joinCode, title, name);
     if (!row) throw new Error('Örnek öğrenci bulunamadı. Önce örnek verileri yükleyin.');
     if (row.status === 'completed') return null;
     if (row.status === 'running') throw new Error('Örnek analiz zaten çalışıyor.');
@@ -33,9 +33,10 @@ export async function analyzeSeed({ db, config }) {
   });
 
   // Preserve seed order so later analyses can see earlier class statistics.
-  for (const capsule of demoCapsules) {
-    for (const { name } of capsule.students) {
-      const id = prepare.immediate(capsule.title, name);
+  const work = demoClasses.flatMap(({ joinCode, capsules }) => capsules.map((capsule) => ({ joinCode, ...capsule })));
+  for (const { joinCode, title, students } of work) {
+    for (const { name } of students) {
+      const id = prepare.immediate(joinCode, title, name);
       if (id === null) {
         console.log(`${name} için rapor hazır, atlandı.`);
         continue;
