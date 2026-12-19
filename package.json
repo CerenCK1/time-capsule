@@ -5,14 +5,15 @@
   "type": "module",
   "main": "src/index.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
     "test": "node --test",
     "dev:web": "npm --prefix web run dev",
-    "build": "npm --prefix web run build"
+    "build": "npm --prefix web run build",
+    "graph": "node -e \"fs.cpSync('docs/mimari-graph.json','graphify-out/graph.json')\" && graphify update . --force"
   },
   "dependencies": {
     "express": "^4.21.2",

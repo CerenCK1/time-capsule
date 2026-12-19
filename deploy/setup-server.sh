@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time server setup: Node 22, nginx reverse proxy, systemd service.
+# Server setup: Node 22, nginx reverse proxy, systemd service. Safe to run again.
 # Run from your machine: ./deploy/setup-server.sh
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -10,7 +10,7 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y curl ca-certificates nginx rsync
-if ! command -v node >/dev/null || [ "$(node -v | cut -d. -f1 | tr -d v)" -lt 20 ]; then
+if ! command -v node >/dev/null || [ "$(node -v | cut -d. -f1 | tr -d v)" -lt 22 ]; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   apt-get install -y nodejs
 fi
@@ -28,6 +28,11 @@ Environment=NODE_ENV=production
 Environment=PORT=$APP_PORT
 Environment=HOST=127.0.0.1
 Environment=FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID
+# The database lives in /var/lib/time-capsule, outside APP_DIR, so deploys never delete it.
+StateDirectory=time-capsule
+Environment=DB_PATH=/var/lib/time-capsule/app.db
+# Secrets such as GEMINI_API_KEY. Values here override the lines above, so do not copy .env.example as is.
+EnvironmentFile=-$APP_DIR/.env
 Restart=always
 
 [Install]

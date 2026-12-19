@@ -10,8 +10,9 @@ cd ..
 npm --prefix web ci
 npm --prefix web run build
 
+# /data holds the local development database and /graphify-out the local code graph: never send them.
 rsync -az --delete \
-  --exclude node_modules --exclude .git --exclude .env --exclude deploy/.env \
+  --exclude node_modules --exclude .git --exclude .env --exclude deploy/.env --exclude /data --exclude /graphify-out \
   ./ "$SSH_TARGET:$APP_DIR/"
 
 ssh "$SSH_TARGET" "cd $APP_DIR && npm ci --omit=dev && systemctl restart hackathon && sleep 1 && curl -fsS http://127.0.0.1:$APP_PORT/health"

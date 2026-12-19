@@ -1,0 +1,10 @@
+# Bilgi grafına girmeyen dosyalar: mimariyle ilgisi olmayan belgeler ve ayarlar.
+CLAUDE.md
+docs/graphify.md
+docs/mimari-graph.json
+docs/katilimci-rehberi.md
+docs/readme-sablonu.md
+.github/
+package.json
+web/package.json
+web/.oxlintrc.json
