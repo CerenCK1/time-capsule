@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, FileText, Lock, PenLine, RotateCw, Sparkles, Unlock } from 'lucide-react'
+import { ArrowRight, CalendarClock, CalendarX2, FileText, Lock, PenLine, RotateCw, Sparkles, Unlock } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button, StateBadge, cx } from '../ui/index.js'
 import { formatDate, lockProgress, timeUntil } from './time.js'
@@ -12,21 +12,23 @@ const ACTIONS = {
   analyzing: { label: 'Analizi izle', icon: Sparkles, variant: 'secondary', to: (c) => `/rapor/${c.analysisId}` },
   completed: { label: 'Raporu aç', icon: FileText, variant: 'secondary', to: (c) => `/rapor/${c.analysisId}` },
   failed: { label: 'Yeniden dene', icon: RotateCw, variant: 'secondary', to: (c) => `/rapor/${c.analysisId}` },
-  missed: { label: 'Ayrıntı', icon: ArrowRight, variant: 'ghost', to: (c) => `/kapsul/${c.id}` },
+  missed: { label: 'Ayrıntı', icon: ArrowRight, variant: 'secondary', to: (c) => `/kapsul/${c.id}` },
 }
 
-const ACCENT = {
-  active: 'from-brand-500 to-brand-700',
-  ready: 'from-coral-500 to-coral-600',
-  locked: 'from-first-400 to-first-500',
-  analyzing: 'from-brand-500 to-second-500',
-  completed: 'from-second-400 to-second-500',
-  failed: 'from-danger-500 to-danger-600',
-  missed: 'from-warn-500 to-warn-500',
+// Icon tile colour, so the state is clear before reading.
+const TILE = {
+  active: 'bg-brand-50 text-brand-700',
+  ready: 'bg-coral-50 text-coral-600',
+  locked: 'bg-first-100 text-first-700',
+  analyzing: 'bg-brand-50 text-brand-700',
+  completed: 'bg-second-50 text-second-700',
+  failed: 'bg-danger-50 text-danger-700',
+  missed: 'bg-warn-50 text-warn-700',
 }
 
 export default function CapsuleCard({ capsule, className }) {
   const action = ACTIONS[capsule.state] ?? ACTIONS.missed
+  const Icon = capsule.state === 'missed' ? CalendarX2 : action.icon
 
   return (
     <article
@@ -36,14 +38,16 @@ export default function CapsuleCard({ capsule, className }) {
         className,
       )}
     >
-      <span aria-hidden="true" className={cx('absolute inset-x-0 top-0 h-1 bg-gradient-to-r', ACCENT[capsule.state])} />
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-semibold text-ink-faint">
-          {capsule.subject} · {capsule.className}
-        </p>
+        <span aria-hidden="true" className={cx('grid size-11 shrink-0 place-items-center rounded-xl', TILE[capsule.state])}>
+          <Icon className="size-5" />
+        </span>
         <StateBadge state={capsule.state} />
       </div>
-      <h3 className="mt-2 text-xl font-bold">
+      <p className="mt-4 text-sm font-semibold text-ink-faint">
+        {capsule.subject} · {capsule.className}
+      </p>
+      <h3 className="mt-1 text-xl font-bold">
         <Link to={action.to(capsule)} className="after:absolute after:inset-0 focus-visible:outline-none">
           {capsule.title}
         </Link>
@@ -54,7 +58,7 @@ export default function CapsuleCard({ capsule, className }) {
       </div>
 
       <div className="relative mt-5">
-        <Button as={Link} to={action.to(capsule)} variant={action.variant} icon={action.icon} className="w-full sm:w-auto">
+        <Button as={Link} to={action.to(capsule)} variant={action.variant} icon={action.icon} className="w-full">
           {action.label}
         </Button>
       </div>

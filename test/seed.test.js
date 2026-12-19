@@ -20,11 +20,10 @@ async function setup(queue) {
 }
 
 const INITIAL = [
-  ['İklim Değişikliği', 'ready'], ['Serbest Düşme', 'ready'], ['Virüsler ve Antibiyotik', 'ready'],
-  ['Depremler', 'locked'], ['Elektrik Akımı', 'locked'], ['Fotosentez', 'active'], ['Hücre Solunumu', 'active'],
+  ['İklim Değişikliği', 'ready'], ['Serbest Düşme', 'missed'], ['Depremler', 'locked'], ['Hücre Solunumu', 'active'],
 ];
 
-test('each jury student starts with ready, locked and active capsules in three subjects', async () => {
+test('each jury student starts with one capsule per state', async () => {
   const { db, config, states } = await setup();
   seed(db, config);
   assert.deepEqual(await states('jury1'), INITIAL);
@@ -58,7 +57,7 @@ test('accounts that signed in before the seed keep their name, and the teacher g
   assert.deepEqual([jury.name, jury.role], ['jury1', 'student']);
   const classes = (await request('/api/classes', { as: 'teacher' })).body;
   assert.deepEqual(classes.map((c) => [c.name, c.subject, c.joinCode, c.studentCount]).sort(), [
-    ['10-B', 'Fizik', 'FIZIK10', 5], ['11-A', 'Biyoloji', 'BIYO11', 5], ['9-A', 'Coğrafya', 'IKLIM9', 8],
+    ['10-B', 'Fizik', 'FIZIK10', 5], ['11-A', 'Biyoloji', 'BIYO11', 2], ['9-A', 'Coğrafya', 'IKLIM9', 8],
   ]);
 });
 
@@ -73,7 +72,7 @@ test('the fictional students have both responses and no made-up report', async (
     { name, round: 1, text: first[0], confidence: first[1] },
     { name, round: 2, text: second[0], confidence: second[1] },
   ]));
-  assert.equal(rows.length, 24);
+  assert.equal(rows.length, 18);
   for (const table of ['analyses', 'scores']) assert.equal(db.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get(), 0);
 });
 
@@ -82,7 +81,7 @@ test('resetDemoStudent restores one student and leaves the others alone', async 
   seed(db, config);
   for (const as of ['jury1', 'jury2']) {
     await send(as, 1);
-    await send(as, 3);
+    await send(as, 4);
   }
   db.prepare('INSERT INTO demo_openings (capsule_id, student_id) VALUES (2, ?)').run(userId('jury1'));
   db.prepare(`INSERT INTO suggestions (analysis_id, kind, text, reason)
@@ -99,10 +98,10 @@ test('seeding a database from before the new classes adds them', async () => {
   const { db, config, states, userId } = await setup();
   seed(db, config);
   db.exec(`
-    DELETE FROM responses WHERE capsule_id > 3; DELETE FROM capsules WHERE id > 3; DELETE FROM classes WHERE id > 1;
+    DELETE FROM responses WHERE capsule_id > 2; DELETE FROM capsules WHERE id > 2; DELETE FROM classes WHERE id > 1;
   `);
   resetDemoStudent(db, userId('jury1'), config); // works before the new classes exist
-  assert.equal((await states('jury1')).length, 3);
+  assert.equal((await states('jury1')).length, 2);
   seed(db, config);
   assert.deepEqual(await states('jury1'), INITIAL);
 });
