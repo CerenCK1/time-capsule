@@ -113,7 +113,7 @@ function greeting() {
 }
 
 const SUMMARY = [
-  ['ready', 'açıldı', 'bg-coral-500'],
+  ['ready', 'ikinci yanıtını bekliyor', 'bg-coral-500'],
   ['active', 'ilk yanıtını bekliyor', 'bg-brand-500'],
   ['locked', 'kilitli', 'bg-first-400'],
   ['completed', 'tamamlandı', 'bg-second-500'],
@@ -155,7 +155,7 @@ function ReadySpotlight({ capsule, delay }) {
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full bg-coral-500 px-3 py-1 text-sm font-bold">
             <Unlock className="size-4" aria-hidden="true" />
-            Kapsülün açıldı
+            Açıldı, ikinci yanıtını bekliyor
           </p>
           <h2 className="mt-4 text-3xl font-extrabold sm:text-4xl">{capsule.title}</h2>
           <p className="mt-2 max-w-lg text-white/75">
