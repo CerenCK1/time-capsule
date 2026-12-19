@@ -1,8 +1,8 @@
 # API örnekleri
 
-Çalışan her uç için örnek istek, yanıt ve hatalar. Örnekler uygulamanın gerçek yanıtlarından alındı. Alanların anlamı ve henüz yazılmamış uçlar [sözleşmede](veritabani-ve-api.md), ikisi uyuşmazsa sözleşme geçerlidir.
+Çalışan her uç için örnek istek, yanıt ve hatalar. Örnekler uygulamanın gerçek yanıtlarından alındı. Alanların anlamı [sözleşmede](veritabani-ve-api.md), ikisi uyuşmazsa sözleşme geçerlidir.
 
-**Yeni uç eklerken:** Ucu yazan kişi aynı PR'da buraya da ekler: kim kullanır, örnek istek, örnek yanıt, hatalar. Sonra aşağıdaki "Henüz yok" tablosundan siler.
+**Yeni uç eklerken:** Ucu yazan kişi aynı PR'da buraya da ekler: kim kullanır, örnek istek, örnek yanıt, hatalar.
 
 ## Genel kurallar
 
@@ -740,6 +740,381 @@ Authorization: Bearer <token>
 ]
 ```
 
+## Rapor
+
+### `GET /api/analyses/:id` (öğrenci)
+
+**Kim:** Raporun öğrencisi. Analiz sürerken `status` `queued` veya `running` olur ve arayüz bu ucu tekrar tekrar çağırır. Analiz bitmeden `result`, `proficiency` ve `feedback` `null`, `scores` ve `concepts` boş dizidir. Öğretmen onayı bekleyen puanda `state` `in_review`, `value` `null` olur.
+
+**İstek**
+
+```http
+GET /api/analyses/1
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "id": 1,
+  "status": "completed",
+  "capsule": {
+    "id": 1,
+    "title": "İklim Değişikliği",
+    "question": "Küresel ısınma neden oluşur?"
+  },
+  "steps": [
+    {
+      "seq": 1,
+      "label": "Soru ve kazanım okunuyor",
+      "status": "ok"
+    },
+    {
+      "seq": 2,
+      "label": "Yanıtlar okunuyor",
+      "status": "ok"
+    }
+  ],
+  "responses": [
+    {
+      "round": 1,
+      "text": "Ozon tabakası delindiği için dünya ısınıyor.",
+      "confidence": 70,
+      "submittedAt": "2026-09-19T08:10:00.000Z"
+    },
+    {
+      "round": 2,
+      "text": "Fosil yakıtlar atmosferdeki karbondioksiti artırır. Bu gaz ısıyı tuttuğu için dünya ısınır.",
+      "confidence": 80,
+      "submittedAt": "2026-12-19T13:00:00.000Z"
+    }
+  ],
+  "result": "gelisti",
+  "proficiency": {
+    "first": 20,
+    "second": 80
+  },
+  "scores": [
+    {
+      "criterion": "neden_sonuc",
+      "first": {
+        "state": "visible",
+        "value": 20,
+        "quote": {
+          "text": "Ozon tabakası",
+          "start": 0,
+          "end": 13
+        }
+      },
+      "second": {
+        "state": "visible",
+        "value": 80,
+        "quote": {
+          "text": "Bu gaz ısıyı tuttuğu için",
+          "start": 52,
+          "end": 77
+        }
+      }
+    },
+    {
+      "criterion": "terim_kullanimi",
+      "first": {
+        "state": "visible",
+        "value": 20,
+        "quote": {
+          "text": "Ozon tabakası",
+          "start": 0,
+          "end": 13
+        }
+      },
+      "second": {
+        "state": "in_review",
+        "value": null,
+        "quote": null
+      }
+    }
+  ],
+  "concepts": [
+    {
+      "name": "ozon tabakası",
+      "first": {
+        "status": "hatali",
+        "quote": {
+          "text": "Ozon tabakası",
+          "start": 0,
+          "end": 13
+        }
+      },
+      "second": null,
+      "change": "kayboldu"
+    }
+  ],
+  "feedback": "Isınmayı artık atmosferde tutulan ısıyla açıklıyorsun."
+}
+```
+
+Örnekte adımların ilk ikisi ve dört ölçütün ikisi gösteriliyor.
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Rapor başka öğrencinin | `403` | `forbidden` | Bu rapora erişiminiz yok. |
+| Rapor yok | `404` | `not_found` | Analiz bulunamadı. |
+
+### `GET /api/analyses/:id` (öğretmen)
+
+**Kim:** Kapsülün öğretmeni. Öğrencinin gördüklerine `student`, `suggestion`, adımlarda `tool` ve `detail`, puanlarda da aşağıdaki alanlar eklenir.
+
+**İstek**
+
+```http
+GET /api/analyses/1
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "student": {
+    "id": 8,
+    "name": "Deniz Ak"
+  },
+  "scores": [
+    {
+      "criterion": "terim_kullanimi",
+      "first": {
+        "state": "visible",
+        "value": 20,
+        "quote": {
+          "text": "Ozon tabakası",
+          "start": 0,
+          "end": 13
+        },
+        "scoreId": 3,
+        "aiValue": 20,
+        "teacherValue": null,
+        "reliability": "normal",
+        "rationale": "Sera gazı terimi geçiyor ama ne yaptığı açık değil.",
+        "note": null
+      },
+      "second": {
+        "state": "in_review",
+        "value": 60,
+        "quote": {
+          "text": "Bu gaz ısıyı tuttuğu için",
+          "start": 52,
+          "end": 77
+        },
+        "scoreId": 7,
+        "aiValue": 60,
+        "teacherValue": null,
+        "reliability": "dusuk",
+        "rationale": "Sera gazı terimi geçiyor ama ne yaptığı açık değil.",
+        "note": null
+      }
+    }
+  ],
+  "suggestion": {
+    "id": 1,
+    "kind": "takip_sorusu",
+    "text": "Karbondioksit dışında hangi gazlar ısıyı tutar?",
+    "reason": "Tek bir sera gazından söz ediyor.",
+    "status": "bekliyor"
+  }
+}
+```
+
+Örnekte yalnızca öğretmene özel kısımlar gösteriliyor.
+
+### `POST /api/analyses/:id/retry`
+
+**Kim:** Raporun öğrencisi veya öğretmeni. Yalnızca `failed` durumundaki analizi yeniden başlatır. İstek gövdesi yoktur. Yanıt gönderimiyle aynı sınırı paylaşır: saatte en fazla 30.
+
+**İstek**
+
+```http
+POST /api/analyses/1/retry
+Authorization: Bearer <token>
+```
+
+**Yanıt** `202`
+
+```json
+{
+  "analysisId": 1,
+  "status": "queued"
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Analiz başarısız durumda değil | `409` | `analysis_running` | Yalnızca başarısız analizler yeniden başlatılabilir. |
+
+## Öğretmen onayı ve sınıf özeti
+
+### `GET /api/reviews`
+
+**Kim:** Öğretmen. Kendi sınıflarında onay bekleyen puanlar. Konu dışı yanıtta `aiValue` ve `quote` `null` olur.
+
+**İstek**
+
+```http
+GET /api/reviews
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+[
+  {
+    "scoreId": 7,
+    "analysisId": 1,
+    "round": 2,
+    "criterion": "terim_kullanimi",
+    "aiValue": 60,
+    "rationale": "Sera gazı terimi geçiyor ama ne yaptığı açık değil.",
+    "quote": "Bu gaz ısıyı tuttuğu için",
+    "capsule": {
+      "id": 1,
+      "title": "İklim Değişikliği"
+    },
+    "student": {
+      "id": 8,
+      "name": "Deniz Ak"
+    }
+  }
+]
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Öğrenci denedi | `403` | `forbidden` | Bu işlem için yetkiniz yok. |
+
+### `PATCH /api/scores/:id`
+
+**Kim:** Kapsülün öğretmeni. `score` (0-100) gönderilirse puan düzeltilir. Gönderilmezse yapay zekânın puanı onaylanır ve `teacherValue` `null` kalır. `note` isteğe bağlıdır, öğrenciye gösterilmez.
+
+**İstek**
+
+```http
+PATCH /api/scores/7
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "score": 75,
+  "note": "Açıklaması yeterli."
+}
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "scoreId": 7,
+  "teacherValue": 75,
+  "note": "Açıklaması yeterli.",
+  "reviewedAt": "2026-12-19T15:20:00.000Z"
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Puan 0-100 arasında değil | `400` | `invalid_input` | Geçersiz değerlendirme. |
+| Puan yok | `404` | `not_found` | Değerlendirme bulunamadı. |
+
+### `PATCH /api/suggestions/:id`
+
+**Kim:** Kapsülün öğretmeni. `status` `kabul` veya `ret` olur.
+
+**İstek**
+
+```http
+PATCH /api/suggestions/1
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "status": "kabul"
+}
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "id": 1,
+  "status": "kabul"
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Geçersiz durum | `400` | `invalid_input` | Geçersiz değerlendirme. |
+
+### `GET /api/capsules/:id/summary`
+
+**Kim:** Kapsülün öğretmeni. `participation` ilk yanıtını verenlerin yüzdesi, `struggling` ikinci yanıtta o ölçütten 50'nin altında kalan öğrenci sayısıdır. Alıntılar öğrenci adı olmadan döner.
+
+**İstek**
+
+```http
+GET /api/capsules/1/summary
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "studentCount": 9,
+  "completedCount": 1,
+  "participation": 89,
+  "criteria": [
+    {
+      "criterion": "aciklama_yeterliligi",
+      "first": 20,
+      "second": 80,
+      "struggling": 0
+    },
+    {
+      "criterion": "kavramsal_bilgi",
+      "first": 20,
+      "second": 80,
+      "struggling": 0
+    },
+    {
+      "criterion": "neden_sonuc",
+      "first": 20,
+      "second": 80,
+      "struggling": 0
+    },
+    {
+      "criterion": "terim_kullanimi",
+      "first": 20,
+      "second": 75,
+      "struggling": 0
+    }
+  ],
+  "misconceptions": [],
+  "suggestions": [
+    {
+      "id": 1,
+      "kind": "takip_sorusu",
+      "text": "Karbondioksit dışında hangi gazlar ısıyı tutar?",
+      "reason": "Tek bir sera gazından söz ediyor.",
+      "status": "kabul"
+    }
+  ]
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Öğrenci denedi | `403` | `forbidden` | Bu işlem için yetkiniz yok. |
+
 ## Demo
 
 Yalnızca `DEMO_MODE=true` iken vardır, kapalıysa iki uç da `404` döner.
@@ -799,10 +1174,3 @@ Authorization: Bearer <token>
 |---|---|---|---|
 | Analiz sürüyor: öğrencide kendi analizi, öğretmende sınıfındaki herhangi biri | `409` | `analysis_running` | Analiz sürerken baştan başlanamaz. Bitince tekrar deneyin. |
 | Öğrenci demo hesabı değil | `403` | `forbidden` | Yalnızca demo hesapları baştan başlayabilir. |
-
-## Henüz yok
-
-| Uç | Görev |
-|---|---|
-| `GET /api/analyses/:id`, `POST /api/analyses/:id/retry` | C6 |
-| `GET /api/reviews`, `PATCH /api/scores/:id`, `PATCH /api/suggestions/:id`, `GET /api/capsules/:id/summary` | C7 |

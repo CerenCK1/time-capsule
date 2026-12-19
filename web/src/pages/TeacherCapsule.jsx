@@ -63,7 +63,8 @@ export default function TeacherCapsule() {
         <Stat label="Onay bekleyen puan" value={counts.needsReview} highlight={counts.needsReview > 0} />
       </dl>
 
-      <ClassSummary capsuleId={capsule.id} />
+      {/* The key reloads the summary when a report is finished or a score is reviewed. */}
+      <ClassSummary key={`${counts.completed}-${counts.needsReview}`} capsuleId={capsule.id} />
       <Students capsuleId={capsule.id} />
     </div>
   )
