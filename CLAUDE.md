@@ -34,6 +34,7 @@ Projeyle ilgili bir soruda grep yapmadan veya dosyaları baştan sona okumadan �
 | Ürün ne yapar, kapsam, güvenlik | `docs/proje-tanimi.md` |
 | Klasörler, sahipleri, durumlar, ekranlar, demo, yapım sırası | `docs/mimari.md` |
 | Tablolar, API uçları, örnek yanıtlar | `docs/veritabani-ve-api.md` |
+| Çalışan uçların örnek istek, yanıt ve hataları. Yeni uç aynı PR'da buraya da eklenir. | `docs/api-ornekleri.md` |
 | Agent araçları, puanlama, Gemini kullanımı, talimatlar | `docs/agent.md` |
 
 `docs/veritabani-ve-api.md` ortak sözleşmedir. Bir alan veya uç değişecekse önce orada değişir, sonra kodda.

@@ -1,0 +1,397 @@
+# API örnekleri
+
+Çalışan her uç için örnek istek, yanıt ve hatalar. Örnekler uygulamanın gerçek yanıtlarından alındı. Alanların anlamı ve henüz yazılmamış uçlar [sözleşmede](veritabani-ve-api.md), ikisi uyuşmazsa sözleşme geçerlidir.
+
+**Yeni uç eklerken:** Ucu yazan kişi aynı PR'da buraya da ekler: kim kullanır, örnek istek, örnek yanıt, hatalar. Sonra aşağıdaki "Henüz yok" tablosundan siler.
+
+## Genel kurallar
+
+- Adres: yerelde `http://localhost:3000`, canlıda `http://group6.gdgoncampusyu.com`
+- `/api` altındaki her istek `Authorization: Bearer <token>` ister. Token, Firebase girişinden gelir. Arayüzde `apiFetch()` bunu kendisi ekler.
+- İstek gövdesi JSON'dur ve `Content-Type: application/json` ister. Tarihler UTC ve ISO 8601 biçimindedir.
+- Hatalar hep aynı biçimdedir: `{ "error": "Kullanıcıya gösterilecek cümle", "code": "not_found" }`
+
+| Her uçta olabilecek hata | HTTP | `code` |
+|---|---|---|
+| Token yok, geçersiz veya süresi dolmuş | `401` | `unauthenticated` |
+| Rol uygun değil veya kayıt başkasına ait | `403` | `forbidden` |
+| Kayıt veya uç yok | `404` | `not_found` |
+| Bozuk JSON | `400` | `invalid_input` |
+| İstek sınırı aşıldı | `429` | `rate_limited` |
+| Sunucuda beklenmeyen hata | `500` | `internal_error` |
+
+Terminalden denemek için:
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3000/api/me
+```
+
+## Sunucu durumu
+
+### `GET /health`
+
+Giriş istemez. `db` veritabanının, `llm` Gemini anahtarının hazır olduğunu gösterir.
+
+**İstek**
+
+```http
+GET /health
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "status": "ok",
+  "service": "time-capsule",
+  "uptime": 120,
+  "timestamp": "2026-12-19T13:00:00.000Z",
+  "env": "development",
+  "db": true,
+  "llm": true
+}
+```
+
+## Hesap ve sınıf
+
+### `GET /api/me`
+
+**Kim:** Herkes. İlk istekte kullanıcıyı öğrenci olarak kaydeder.
+
+**İstek**
+
+```http
+GET /api/me
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "id": 2,
+  "name": "Deniz Ak",
+  "email": "deniz@example.com",
+  "role": "student",
+  "demo": true
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Token yok | `401` | `unauthenticated` | Giriş yapmanız gerekiyor. |
+
+### `PATCH /api/me`
+
+**Kim:** Herkes. Yalnızca ad değişir (1-80 karakter). Gönderilen diğer alanlar, örneğin `role`, yok sayılır.
+
+**İstek**
+
+```http
+PATCH /api/me
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "name": "Deniz Ak"
+}
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "id": 2,
+  "name": "Deniz Ak",
+  "email": "deniz@example.com",
+  "role": "student",
+  "demo": true
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Ad boş veya çok uzun | `400` | `invalid_input` | Ad 1 ile 80 karakter arasında olmalı. |
+
+### `GET /api/classes` (öğretmen)
+
+**Kim:** Öğretmen kendi sınıflarını, katılım kodunu ve öğrenci sayısını görür.
+
+**İstek**
+
+```http
+GET /api/classes
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+[
+  {
+    "id": 1,
+    "name": "9-A",
+    "subject": "Coğrafya",
+    "level": "9. sınıf",
+    "term": "2026-2027 Güz",
+    "joinCode": "IKLIM9",
+    "studentCount": 7
+  }
+]
+```
+
+### `GET /api/classes` (öğrenci)
+
+**Kim:** Öğrenci katıldığı sınıfları görür. `joinCode` ve `studentCount` dönmez.
+
+**İstek**
+
+```http
+GET /api/classes
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+[
+  {
+    "id": 1,
+    "name": "9-A",
+    "subject": "Coğrafya",
+    "level": "9. sınıf",
+    "term": "2026-2027 Güz"
+  }
+]
+```
+
+### `POST /api/classes/join`
+
+**Kim:** Öğrenci. Kodda büyük-küçük harf ve Türkçe `İ` fark etmez. Zaten üyeyse hata dönmez. Dakikada en fazla 10 deneme.
+
+**İstek**
+
+```http
+POST /api/classes/join
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "code": "IKLIM9"
+}
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "id": 1,
+  "name": "9-A",
+  "subject": "Coğrafya",
+  "level": "9. sınıf",
+  "term": "2026-2027 Güz"
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Yanlış kod | `404` | `not_found` | Bu kodla bir sınıf bulunamadı. |
+| Kod boş | `400` | `invalid_input` | Sınıf kodunu girin. |
+| Öğretmen katılmaya çalıştı | `403` | `forbidden` | Bu işlem için yetkiniz yok. |
+
+## Kapsüller: öğrenci
+
+`state` değerleri: `active` (ilk yanıt bekleniyor), `locked` (açılış günü bekleniyor), `ready` (ikinci yanıt bekleniyor), `analyzing`, `completed`, `failed`, `missed` (ilk yanıt verilmeden açılış günü geldi).
+
+### `GET /api/capsules` (öğrenci)
+
+**Kim:** Öğrenci. Katıldığı sınıfların yayınlanmış kapsülleri, açılış tarihine göre sıralı.
+
+**İstek**
+
+```http
+GET /api/capsules
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+[
+  {
+    "id": 1,
+    "title": "İklim Değişikliği",
+    "className": "9-A",
+    "subject": "Coğrafya",
+    "state": "ready",
+    "opensAt": "2026-12-18T21:00:00.000Z",
+    "firstSubmittedAt": "2026-09-19T08:10:00.000Z",
+    "analysisId": null
+  },
+  {
+    "id": 2,
+    "title": "Depremler",
+    "className": "9-A",
+    "subject": "Coğrafya",
+    "state": "locked",
+    "opensAt": "2027-01-14T21:00:00.000Z",
+    "firstSubmittedAt": "2026-09-19T08:10:00.000Z",
+    "analysisId": null
+  },
+  {
+    "id": 3,
+    "title": "Fotosentez",
+    "className": "9-A",
+    "subject": "Coğrafya",
+    "state": "active",
+    "opensAt": "2027-03-18T21:00:00.000Z",
+    "firstSubmittedAt": null,
+    "analysisId": null
+  }
+]
+```
+
+### `GET /api/capsules/:id` (öğrenci)
+
+**Kim:** Öğrenci. `responses`, ikinci yanıt kaydedilene kadar boş dizidir: ilk yanıtın metni o zamana kadar öğrenciye hiçbir uçtan dönmez.
+
+**İstek**
+
+```http
+GET /api/capsules/1
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "id": 1,
+  "title": "İklim Değişikliği",
+  "className": "9-A",
+  "subject": "Coğrafya",
+  "state": "ready",
+  "opensAt": "2026-12-18T21:00:00.000Z",
+  "firstSubmittedAt": "2026-09-19T08:10:00.000Z",
+  "analysisId": null,
+  "question": "Küresel ısınma neden oluşur?",
+  "responses": []
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Kapsül yok veya taslak | `404` | `not_found` | Kapsül bulunamadı. |
+| Öğrenci bu sınıfta değil | `403` | `forbidden` | Bu kapsüle erişiminiz yok. |
+
+### `POST /api/capsules/:id/responses` (ilk yanıt)
+
+**Kim:** Öğrenci. Metin 1-4000 karakter, `confidence` 0-100 arası tam sayı. Yanıtın kaçıncı olduğunu sunucu belirler, istekte gönderilmez. Saatte en fazla 30 gönderim.
+
+**İstek**
+
+```http
+POST /api/capsules/3/responses
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "text": "Bitkiler besinini topraktan alır.",
+  "confidence": 60
+}
+```
+
+**Yanıt** `201`
+
+```json
+{
+  "round": 1,
+  "state": "locked",
+  "analysisId": null
+}
+```
+
+### `POST /api/capsules/:id/responses` (ikinci yanıt)
+
+**Kim:** Öğrenci. Kapsül `ready` durumundayken gönderilir ve analizi başlatır. Rapor `analysisId` ile izlenir.
+
+**İstek**
+
+```http
+POST /api/capsules/1/responses
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "text": "Fosil yakıtlar atmosferdeki karbondioksiti artırır. Bu gaz ısıyı tuttuğu için dünya ısınır.",
+  "confidence": 80
+}
+```
+
+**Yanıt** `201`
+
+```json
+{
+  "round": 2,
+  "state": "analyzing",
+  "analysisId": 1
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Metin boş veya 4000 karakterden uzun | `400` | `invalid_input` | Yanıt 1 ile 4000 karakter arasında olmalı. |
+| Eminlik 0-100 arası tam sayı değil | `400` | `invalid_input` | Eminlik 0 ile 100 arasında bir tam sayı olmalı. |
+| Kapsül kilitli | `409` | `not_open` | Kapsül henüz açılmadı. İkinci yanıtını açılış gününde verebilirsin. |
+| İki yanıt da verilmiş | `409` | `already_submitted` | Bu kapsüle iki yanıtını da verdin. |
+| İlk yanıt verilmeden açılış günü gelmiş | `409` | `missed` | İlk yanıt verilmediği için bu kapsül kaçırıldı. |
+
+### `GET /api/capsules/:id` (ikinci yanıttan sonra)
+
+Artık iki yanıt da döner.
+
+**İstek**
+
+```http
+GET /api/capsules/1
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "id": 1,
+  "title": "İklim Değişikliği",
+  "className": "9-A",
+  "subject": "Coğrafya",
+  "state": "analyzing",
+  "opensAt": "2026-12-18T21:00:00.000Z",
+  "firstSubmittedAt": "2026-09-19T08:10:00.000Z",
+  "analysisId": 1,
+  "question": "Küresel ısınma neden oluşur?",
+  "responses": [
+    {
+      "round": 1,
+      "text": "Ozon tabakası delindiği için dünya ısınıyor.",
+      "confidence": 70,
+      "submittedAt": "2026-09-19T08:10:00.000Z"
+    },
+    {
+      "round": 2,
+      "text": "Fosil yakıtlar atmosferdeki karbondioksiti artırır. Bu gaz ısıyı tuttuğu için dünya ısınır.",
+      "confidence": 80,
+      "submittedAt": "2026-12-19T13:00:00.000Z"
+    }
+  ]
+}
+```
+
+## Henüz yok
+
+| Uç | Görev |
+|---|---|
+| `GET /api/capsules`, `GET /api/capsules/:id` (öğretmen), `POST /api/capsules`, `PATCH /api/capsules/:id`, `POST /api/capsules/:id/publish`, `GET /api/capsules/:id/students` | E8 |
+| `GET /api/analyses/:id`, `POST /api/analyses/:id/retry` | C6 |
+| `GET /api/reviews`, `PATCH /api/scores/:id`, `PATCH /api/suggestions/:id`, `GET /api/capsules/:id/summary` | C7 |
+| `POST /api/demo/open`, `POST /api/demo/reset` | E10 |
