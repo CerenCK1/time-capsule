@@ -1,46 +1,72 @@
-import { useEffect, useState } from 'react'
-import { signOut } from 'firebase/auth'
-import { auth } from './firebase.js'
-import { apiFetch } from './api.js'
-import { useAuth } from './useAuth.js'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { AuthProvider, useAuth } from './auth.jsx'
+import Layout from './components/Layout.jsx'
 import Login from './Login.jsx'
+import StudentHome from './pages/StudentHome.jsx'
+import StudentCapsule from './pages/StudentCapsule.jsx'
+import Report from './pages/Report.jsx'
+import TeacherHome from './pages/TeacherHome.jsx'
+import TeacherCapsule from './pages/TeacherCapsule.jsx'
+import CapsuleForm from './pages/CapsuleForm.jsx'
 
 export default function App() {
-  const user = useAuth()
-  const [me, setMe] = useState(null)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (!user) return
-    setError('')
-    apiFetch('/api/me').then(setMe).catch((err) => setError(err.message))
-  }, [user])
-
-  if (user === undefined) {
-    return <p className="p-8 text-slate-500">Yükleniyor…</p>
-  }
-  if (!user) return <Login />
-
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">TimeCapsule AI</h1>
-        <button
-          onClick={() => signOut(auth)}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
-        >
-          Çıkış yap
-        </button>
-      </header>
-      <p className="mt-6 text-slate-700">
-        Hoş geldin, <strong>{user.displayName ?? user.email}</strong>.
-      </p>
-      <section className="mt-6 rounded-xl bg-slate-50 p-4 text-sm ring-1 ring-slate-200">
-        <h2 className="font-semibold text-slate-800">Backend doğrulaması (/api/me)</h2>
-        {error && <p className="mt-2 text-red-600">{error}</p>}
-        {me && <pre className="mt-2 overflow-x-auto text-slate-700">{JSON.stringify(me, null, 2)}</pre>}
-        {!me && !error && <p className="mt-2 text-slate-500">Kontrol ediliyor…</p>}
-      </section>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/giris" element={<GuestOnly><Login /></GuestOnly>} />
+          <Route element={<RequireAuth><Layout /></RequireAuth>}>
+            <Route index element={<ByRole student={<StudentHome />} teacher={<TeacherHome />} />} />
+            <Route path="kapsul/yeni" element={<ByRole student={<Navigate to="/" replace />} teacher={<CapsuleForm />} />} />
+            <Route path="kapsul/:id" element={<ByRole student={<StudentCapsule />} teacher={<TeacherCapsule />} />} />
+            <Route path="rapor/:analysisId" element={<Report />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
+}
+
+// Sends signed-out visitors to /giris and remembers where they were going.
+function RequireAuth({ children }) {
+  const { user, me, meError, loading, refreshMe, logout } = useAuth()
+  const location = useLocation()
+
+  if (loading) return <FullScreenMessage>Yükleniyor…</FullScreenMessage>
+  if (!user) return <Navigate to="/giris" replace state={{ from: location }} />
+  if (!me) {
+    return (
+      <FullScreenMessage>
+        <p className="text-slate-700">{meError?.message ?? 'Hesap bilgileri alınamadı.'}</p>
+        <div className="mt-4 flex justify-center gap-2">
+          <button onClick={refreshMe} className="rounded-lg bg-slate-900 px-3 py-1.5 text-white">
+            Tekrar dene
+          </button>
+          <button onClick={logout} className="rounded-lg border border-slate-300 px-3 py-1.5">
+            Çıkış yap
+          </button>
+        </div>
+      </FullScreenMessage>
+    )
+  }
+  return children
+}
+
+// Signed-in users who open /giris go back to where they came from.
+function GuestOnly({ children }) {
+  const { user } = useAuth()
+  const location = useLocation()
+  if (user === undefined) return <FullScreenMessage>Yükleniyor…</FullScreenMessage>
+  if (user) return <Navigate to={location.state?.from?.pathname ?? '/'} replace />
+  return children
+}
+
+function ByRole({ student, teacher }) {
+  const { me } = useAuth()
+  return me.role === 'teacher' ? teacher : student
+}
+
+function FullScreenMessage({ children }) {
+  return <div className="grid min-h-screen place-items-center p-8 text-center text-slate-500">{children}</div>
 }
