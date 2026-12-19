@@ -1,187 +1,190 @@
 # TimeCapsule AI
 
-**See how your mind grows.** A student answers the same question twice, months apart. An AI agent compares the two answers and shows what changed, backed by quotes from the student's own sentences.
+**See how your mind grows.** A student answers one question twice, months apart. TimeCapsule AI shows which ideas changed and highlights the student's own words as evidence.
 
-- **Team number:** Group 6
-- **Team members:** Egemen, Umut, Ceren <!-- TODO: add full names before submission -->
-- **Live app:** http://group6.gdgoncampusyu.com
-- **Event:** GDG Agentic Hackathon, GDG on Campus Yaşar University
-
-## Status
-
-The project is being built during the hackathon. This table is updated before submission.
-
-| Part | State |
-|---|---|
-| Sign-in and sign-up (email/password, Google), API token verification | Implemented |
-| `GET /health` and `GET /api/me` | Implemented |
-| Database, classes, capsules and responses | Planned |
-| Agent analysis and progress report | Planned |
-| Teacher review, class summary and demo mode | Planned |
-
-The sections below describe the intended design. Work is split in the [task plan](docs/gorevler/README.md).
+- **Team number** — Group 6
+- **Team members** — [Egemen Özyürek](https://github.com/tegemenozyurek), [Umut Yılmaz](https://github.com/umutyilmaz7), Ceren Kaya
+- **Live app URL** — [group6.gdgoncampusyu.com](http://group6.gdgoncampusyu.com)
+- **Event** — GDG Agentic Hackathon, GDG on Campus Yaşar University
 
 ## Test / demo accounts
 
-Not available yet. One teacher account and several student accounts for the jury will be listed here before submission, along with one-click demo sign-in buttons.
+The interface is in Turkish. Use the one-click jury accounts on the sign-in page when available. No manual password entry is needed for these shortcuts.
+
+| Role | Sign-in button | What to try on a seeded instance |
+|---|---|---|
+| Student | **Öğrenci olarak** | Open **İklim Değişikliği**. Once the capsule opens, submit a second explanation of global warming, watch the analysis steps and compare the two answers. |
+| Teacher | **Öğretmen olarak** | Open **İklim Değişikliği** in **9-A**. Inspect participation, recurring misconceptions and individual reports. Compare Mert’s and Zeynep’s explanations of the ozone layer. Open a pending score to approve or correct it. |
+
+Use a separate browser profile for each role. The student shortcut remembers its selection in that browser. A new student can join the seeded class with code `IKLIM9`. Only prepared accounts start with existing answers. A new member cannot submit a first answer after a capsule opens.
+
+### Try the time jump and reset
+
+With `DEMO_MODE=true`, open a locked capsule such as **Depremler** and select **Açılış gününe git**. This unlocks the second answer for that student only. A teacher can also use the same action on a locked student's row.
+
+Wait for active analyses to finish before choosing **Baştan başla** on the dashboard.
+
+- **Student reset** restores the prepared answers for that demo account and removes its later work in the demo class.
+- **Teacher reset** clears score corrections, review notes, approvals and suggestion decisions across all classes owned by that teacher. It keeps student responses and generated analyses.
 
 ## Problem and solution
 
-A grade shows what a student knew on exam day. It does not show how their thinking changed, or which misconception is still there months later. Comparing thirty pairs of answers against the same criteria by hand is not practical for a teacher.
+A single grade can hide a persistent misconception, and comparing thirty pairs of answers by hand takes time. A teacher publishes a question, a learning outcome and a reopening date. Students answer again without seeing their first response, then receive an evidence-based comparison while the teacher sees where the class needs more practice.
 
-1. A teacher publishes a question with an expected learning outcome and an opening date.
-2. The student writes a first answer, which is then locked.
-3. On the opening date the student answers again without seeing the first answer.
-4. The agent compares both answers and prepares a report: new concepts, changed explanations and persistent misconceptions.
-5. The teacher reviews any score the agent was unsure about and decides on its suggested follow-up.
+## Status
 
-Students are compared only with their own earlier answer, never ranked against each other.
+These features are implemented in the repository. Demo controls require server configuration.
+
+| Feature | State |
+|---|---|
+| Email/password and Google sign-in, Firebase token verification | Implemented |
+| Class membership, capsule drafts, publishing and two timed submissions | Implemented |
+| SQLite storage, analysis queue, retries and six fictional student examples | Implemented |
+| Live analysis steps, side-by-side answers, quote highlights and feedback | Implemented |
+| Teacher dashboard, review list, class summary and student results | Implemented |
+| Score approval, corrections and suggestion decisions | Implemented |
+| Criterion chart, concept changes and analysis history | Implemented |
+| Demo shortcuts, early opening and reset | Implemented |
 
 ## Agentic architecture
 
 ```mermaid
 flowchart LR
-  UI["React UI"] --> API["Express API"]
-  UI -->|sign in| FB["Firebase Auth"]
+  UI["React UI"] -->|sign in| FB["Firebase Authentication"]
+  UI -->|ID token| API["Express API"]
   API --> DB[("SQLite")]
-  API --> AG["Agent"]
-  AG <-->|next step?| GM["Gemini"]
-  AG --> T["Tools"]
-  T --> GM
+  API -->|second response| Q["Analysis queue"]
+  Q --> AG["Agent loop"]
+  AG <-->|choose tools| GM["Gemini"]
+  AG --> T["Validated tools"]
+  T <-->|structured assessment| GM
   T --> DB
 ```
 
-The model chooses the next step. Code calculates the numbers and enforces the rules.
+**LLM provider and model** — Google Gemini via the Interactions API. The default is `gemini-helium`. The six fictional reports were verified locally with `gemini-3.1-flash-lite`, selected through `GEMINI_MODEL`.
 
-**Decisions the agent makes**
+### Multi-step flow and tools
 
-- Can this answer be scored, or is it "I don't know" or off topic?
-- When two independent scorings disagree, should it score again or leave the decision to the teacher?
-- Should it suggest a follow-up question for one student or a review activity for the whole class?
+1. The API saves the second answer and analysis record together. The queue starts the agent, which calls `get_capsule` and `get_responses`.
+2. The agent uses `mark_unscorable` to assign zero for “I don’t know” and to leave off-topic responses unscored for teacher review. `extract_concepts` identifies concepts, relationships and supporting quotes.
+3. `score_response` and `verify_score` independently assess conceptual knowledge, cause and effect, terminology and completeness. Neither sees the answer order. When scores differ by more than 15 points, the agent can call `resolve_dispute` for a third assessment or leave the decision to the teacher.
+4. `compare_responses` computes changes. Only criteria with visible scores in both rounds contribute to the two averages. A change of at least 10 points in either direction counts as improvement or decline.
+5. For a persistent misconception, `get_class_stats` supplies aggregate results from other completed reports for that capsule. The agent uses `suggest_follow_up` to propose an individual question or a class activity.
+6. `save_analysis` checks that both answers have been assessed or marked unscorable, concepts extracted and a suggestion prepared. It commits the report in one transaction.
 
-Two students' reports can therefore follow different paths, and each report lists the steps the agent took.
+The server binds each tool to one analysis. Tools reject unexpected arguments, including student and capsule IDs. Code verifies quotes against the original answers and hides low-confidence scores from students until review. The model receives response text without account details or self-reported confidence. Each run keeps its own interaction history and records tool steps in SQLite.
 
-**Multi-step flow**
-
-1. The student submits the second answer. The API saves it and queues an analysis.
-2. The agent reads the capsule and both answers, then extracts concepts.
-3. It scores each answer without knowing which came first, then verifies with a second independent scoring.
-4. Code computes score differences and concept changes.
-5. The agent checks class data when a misconception persists, and leaves one suggestion for the teacher.
-6. It writes feedback and saves the report.
-
-**Tools:** `get_capsule`, `get_responses`, `mark_unscorable`, `extract_concepts`, `score_response`, `verify_score`, `resolve_dispute`, `compare_responses`, `get_class_stats`, `suggest_follow_up`, `save_analysis`
-
-**LLM provider / model:** Google Gemini, `gemini-helium`
-
-**Guardrails:** every quote must appear in the student's answer, tools never accept student or capsule IDs, and low-confidence scores stay hidden from the student until the teacher reviews them. See [agent design](docs/agent.md).
-
-## Tech stack
+## Tech stack and deployment
 
 | Layer | Technology |
 |---|---|
-| Frontend | React, Vite, Tailwind CSS, with React Router and Recharts planned |
-| Backend | Node.js 22, Express |
-| Database | SQLite, on the team's own server (planned) |
-| Authentication | Firebase Authentication only. No Firestore, Hosting or Analytics. |
-| Deployment | nginx and systemd on the team's VM |
-| Starters and tools | `create-vite` React template, Claude Code, graphify |
+| Frontend | React, React Router, Vite, Tailwind CSS, Motion and Lucide |
+| Backend | Node.js 22+, Express, Zod and the Google Gen AI SDK |
+| Database | SQLite via better-sqlite3, stored on the application server |
+| Authentication | Firebase Authentication and server-side ID token verification |
+| Hosting | Team VM, nginx reverse proxy and systemd |
+| Starter and development tools | create-vite React template, Claude Code, Codex and graphify |
 
 ## Run locally
 
-Requires Git and Node.js 22 or later.
+Use Git, Node.js 22 or later and npm. From a fresh checkout:
 
 ```bash
 git clone https://github.com/tegemenozyurek/time-capsule.git
 cd time-capsule
-npm install
-npm --prefix web install
+npm ci
+npm --prefix web ci
 cp .env.example .env
 cp web/.env.example web/.env
 ```
 
-Set `FIREBASE_PROJECT_ID` in `.env`, and fill in the Firebase web config in `web/.env`. Then start both servers in separate terminals:
+### Environment variables
+
+Use the same Firebase project for both applications. Enable email/password and Google sign-in and authorize the development hostname.
+
+| File | Variables | Purpose |
+|---|---|---|
+| `.env` | `FIREBASE_PROJECT_ID` | Verify Firebase tokens on the server. |
+| `.env` | `GEMINI_API_KEY`, `GEMINI_MODEL` | Run live analyses. Keep the key on the server. |
+| `.env` | `TEACHER_UIDS`, `DEMO_STUDENT_UIDS` | Comma-separated Firebase UIDs. Seeding requires at least one account per role, with no overlap. The first teacher owns the demo class. |
+| `.env` | `DB_PATH`, `PORT`, `HOST`, `NODE_ENV`, `DEMO_MODE` | SQLite path (default `data/app.db`), server settings and demo flag. Set `HOST=127.0.0.1` for local-only access. |
+| `web/.env` | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` | Firebase web app configuration. |
+| `web/.env` | `VITE_DEMO_TEACHER`, `VITE_DEMO_STUDENTS` | Optional jury shortcuts. Use one `email:password` pair for the teacher and comma-separated pairs for students. |
+
+All `VITE_*` values are public in the browser bundle. Use disposable jury accounts only. Keep real credentials and private accounts out of the bundle and Git.
+
+### Seed and start
+
+Create the Firebase accounts first, then put their UIDs in the backend configuration. The seed command creates the demo class, three capsules and six fictional students with paired answers. It preserves existing progress.
 
 ```bash
-npm run dev       # API: http://localhost:3000
+npm run seed
+# Optional: run real Gemini analyses sequentially. Completed reports are skipped.
+npm run seed -- --analyze
+```
+
+Run the seed analysis before starting the local server so both processes do not work on the same queue. It uses the configured Gemini quota. After a failed run, address the error and repeat the command.
+
+Start the API and UI in separate terminals from the repository root.
+
+```bash
+npm run dev
 ```
 
 ```bash
-npm run dev:web   # UI: http://localhost:5173
+npm run dev:web
 ```
 
-During development, the UI server forwards `/api` requests to the backend. To check the API, open http://localhost:3000/health.
+Open [the local UI](http://localhost:5173). Vite forwards `/api` and `/health` to the backend. [API health](http://localhost:3000/health) reports database connectivity and whether an LLM client is configured. A true `llm` flag does not verify quota or model access.
 
 | Command | Purpose |
 |---|---|
-| `npm test` | Run the backend tests |
-| `npm run build` | Build the UI into `web/dist` |
-| `npm --prefix web run lint` | Lint the UI |
-
-### Environment variables
-
-| Variable | Purpose |
-|---|---|
-| `PORT`, `HOST`, `NODE_ENV` | Server port, listen address and environment |
-| `FIREBASE_PROJECT_ID` | Verifies ID tokens. No service account key is needed. |
-| `DB_PATH` | SQLite file (planned) |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Gemini access for the agent (planned) |
-| `DEMO_MODE`, `TEACHER_UIDS`, `DEMO_STUDENT_UIDS` | Demo mode and seed accounts (planned) |
-| `VITE_FIREBASE_*` in `web/.env` | Firebase web config, read when the UI is built |
-
-Never commit `.env` files. When you add a variable, update the matching `.env.example`.
+| `npm test` | Run backend tests with in-memory databases and test doubles. No live Gemini key is required. |
+| `npm --prefix web run lint` | Check frontend code. |
+| `npm run build` | Build the UI into `web/dist`. |
 
 ## Project structure
 
 ```text
-src/      Express app and Firebase token verification
-web/      React UI
-test/     Backend tests (node:test)
-deploy/   Server setup and deploy scripts
-docs/     Product, architecture, API and agent documents (Turkish)
+src/agent/    Gemini client, agent loop, tools, queue and example analyses
+src/db/       SQLite schema, access checks, class statistics and demo data
+src/domain/   Capsule timing, scoring, quote verification and report views
+src/routes/   Express API endpoints
+web/          React UI
+test/         Node.js tests
+deploy/       VM setup and deployment scripts
+docs/         Product, architecture, API and agent documents in Turkish
 ```
 
-Every `/api` route requires an `Authorization: Bearer <Firebase ID token>` header. In the UI, `apiFetch()` adds it.
-
-## Contributing
-
-1. Pick your task in the [task plan](docs/gorevler/README.md) and edit only the files it lists.
-2. Branch from an up-to-date `main`, for example `feature/e4-hesap-ve-sinif`.
-3. Open a pull request to `main` with the task code in its title, for example `[E4] Account and class API`.
-4. Merge once CI passes and a teammate has looked at it.
+Every `/api` route requires a Firebase ID token. The UI adds the bearer token through `apiFetch()`.
 
 ## Deployment
 
-Only deploy from `main`. Server credentials are shared privately and never stored in the repository.
+The deployment owner deploys from `main`. Keep server credentials outside the repository.
 
-1. Run `cp deploy/.env.example deploy/.env` and fill in the values. Your SSH key must be authorized on the server, and `web/.env` must be complete because the UI is built on your machine.
-2. Run `./deploy/setup-server.sh` for the first setup, and again whenever the service configuration changes.
-3. Create `$APP_DIR/.env` on the server by hand with the secrets, and protect it with `chmod 600`. Do not copy `.env.example` as is: its `HOST=0.0.0.0` would expose the app without nginx.
-4. Deploy:
-
-   ```bash
-   ./deploy/deploy.sh
-   ```
-
-The script builds the UI, syncs the code, restarts the service and checks `/health`. The service is configured to keep its database in `/var/lib/time-capsule`, outside the synced folder.
-
-The school Wi-Fi blocks SSH and the server's domain, so use a mobile hotspot.
+1. Copy `deploy/.env.example` to `deploy/.env`. Configure SSH access, the target directory and domain. Complete `web/.env` before building.
+2. Run `./deploy/setup-server.sh` for initial setup and after service configuration changes.
+3. Create a private `$APP_DIR/.env` on the server with permissions `600`. Preserve the service settings `HOST=127.0.0.1` and `DB_PATH=/var/lib/time-capsule/app.db`. The database must stay outside the synced application directory.
+4. Run `./deploy/deploy.sh` locally. It builds the UI, syncs the application, installs production dependencies, restarts the service and checks `/health`.
+5. To populate the server's demo database, run `DB_PATH=/var/lib/time-capsule/app.db npm run seed -- --analyze` from the server application directory with the required environment configured. Avoid concurrent analysis jobs during seeding.
 
 ## Known limitations
 
-- The features marked as planned above are not available yet.
-- The demo is meant for adults using fictional student data. The Gemini API terms do not allow apps aimed at users under 18, so real high school use would need a different provider.
-- Scores show relative change between two answers. They are not an absolute measure of ability.
-- The live site uses HTTP, which the hackathon rules allow.
+- This hackathon demo is for adults using fictional answers. Do not enter real student information. Free-text responses are sent to Gemini.
+- The queue runs at most two analyses at once. Each run is limited to 14 turns and 120 seconds. API quotas and timeouts can interrupt analysis. Saved answers remain available for retry.
+- Model judgments can vary. The report tracks change between two answers and cannot establish overall ability.
+- The assigned hackathon URL uses HTTP. Use only disposable demo credentials. The jury shortcuts appear only when the demo accounts are configured at build time.
+
+## Contributing
+
+Choose a task from the [task plan](docs/gorevler/README.md), branch from the latest `main` and edit only the assigned files. Open a pull request with the task code in its title. Merge after checks and teammate review.
 
 ## Documentation
 
-The detailed documents are in Turkish.
-
-- [Task plan](docs/gorevler/README.md)
 - [Project description](docs/proje-tanimi.md)
 - [Architecture](docs/mimari.md)
 - [Database and API](docs/veritabani-ve-api.md)
-- [Agent](docs/agent.md)
+- [API examples](docs/api-ornekleri.md)
+- [Agent design](docs/agent.md)
 - [graphify](docs/graphify.md)
 - [Hackathon participant guide](docs/katilimci-rehberi.md)
