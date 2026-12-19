@@ -167,7 +167,7 @@ function ReadySpotlight({ capsule, delay }) {
             <ArrowRight className="size-5" aria-hidden="true" />
           </Button>
         </div>
-        <CapsuleScene className="absolute -top-2 -right-3 -z-10 w-32 sm:static sm:z-auto sm:mx-auto sm:-my-4 sm:w-full sm:max-w-[220px]" />
+        <CapsuleScene className="order-first -my-3 mx-auto w-40 sm:order-none sm:-my-4 sm:w-full sm:max-w-[220px]" />
       </div>
     </motion.section>
   )

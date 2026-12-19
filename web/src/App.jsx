@@ -34,11 +34,11 @@ export default function App() {
 
 // Sends signed-out visitors to /giris and remembers where they were going.
 function RequireAuth({ children }) {
-  const { user, me, meError, loading, refreshMe, logout } = useAuth()
+  const { user, me, meError, loading, refreshMe, logout, loggedOut } = useAuth()
   const location = useLocation()
 
   if (loading) return <FullScreenLoading />
-  if (!user) return <Navigate to="/giris" replace state={{ from: location }} />
+  if (!user) return <Navigate to="/giris" replace state={loggedOut ? null : { from: location }} />
   if (!me) {
     return (
       <div className="grid min-h-screen place-items-center p-4">
