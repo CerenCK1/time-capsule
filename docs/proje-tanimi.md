@@ -1,163 +1,274 @@
-# Time Capsule: Öğrencinin Düşünme Becerisindeki Gelişimi Ölçen Agent
+# TimeCapsule AI
 
-## 1. Kısaca
+> **See how your mind grows.** / Düşüncelerinin nasıl geliştiğini keşfet.
 
-Time Capsule, öğrencinin bir dersin başında ve sonunda yazdığı açık uçlu cevapları karşılaştırır. Sistem öğrencinin "ne bildiğini" değil, "nasıl düşündüğünü" ve bunun dönem boyunca nasıl değiştiğini gösterir. Bir agent, soruları düşünme seviyelerine göre üretir, her cevabı bir rubriğe göre puanlar, puanlarını kanıtla gerekçelendirip kendi değerlendirmesini doğrular. Sonunda öğrenciye ve öğretmene kanıta dayalı bir gelişim raporu sunar.
+Öğrenci aynı soruyu üç ay arayla iki kez yanıtlar. İkinci yanıtını gönderdiğinde zaman kapsülü açılır. Öğrenci iki açıklamasını yan yana görür ve düşüncesinde neyin değiştiğini kendi cümlelerinden takip eder.
 
-## 2. Problem
+## 1. Proje özeti
 
-Notlar ve çoktan seçmeli sınavlar öğrencinin bilgiyi hatırlayıp hatırlamadığını ölçer. Bir dersin asıl hedefi ise çoğu zaman öğrencinin analiz etmeyi, karşılaştırmayı, gerekçe sunmayı ve karar vermeyi öğrenmesidir. Bu beceriler açık uçlu cevaplarda görünür. Ancak bir öğretmenin her öğrencinin dönem başı ve dönem sonu cevaplarını aynı ölçütle okuyup karşılaştırması pratikte mümkün olmuyor. Sonuç olarak:
+### Öğretmen hangi sorulara yanıt bulur?
 
-- Öğrenci dönem sonunda neyin geliştiğini, neyin yerinde saydığını bilmiyor.
-- Öğretmen sınıfın hangi düşünme becerisinde takıldığını göremiyor ve dersini buna göre ayarlayamıyor.
+- Öğrenci yalnızca yeni bir terim mi kullanıyor, yoksa kavramlar arasındaki ilişkiyi de açıklayabiliyor mu?
+- Hangi yanlışlar devam ediyor?
+- Bir sonraki derste hangi konuyu tekrar ele almak gerekiyor?
 
-## 3. Çözüm ve kullanıcı akışı
+**Her öğrencinin gelişimi kendi geçmiş yanıtıyla karşılaştırılır.** Öğretmen, yapay zekânın yorumunu dayandığı cümlelerle birlikte inceleyebilir.
 
-**Öğretmen**
-1. Ders ve konu girer (örneğin "Veri Yapıları ve Algoritmalar").
-2. Agent, dönem başı ve dönem sonu için iki **paralel soru seti** üretir. İki set aynı düşünme seviyelerini ölçer ama içerikleri farklıdır. Böylece öğrenci ikinci sette ilk cevabını ezberden tekrar edemez.
-3. Öğretmen soruları inceleyip onaylar ya da yeniden ürettirir.
+### Bir kapsülün yolculuğu
 
-**Öğrenci**
-1. Dönem başında ilk seti cevaplar.
-2. Dönem sonunda ikinci seti cevaplar.
-
-**Rapor**
-- Her düşünme seviyesi için önce / sonra puanı ve aradaki fark.
-- Her puanın yanında öğrencinin kendi cevabından kanıt alıntısı.
-- Gelişen ve gelişmeyen alanların kısa özeti, öğrenciye özel bir sonraki adım önerisi.
-- Öğretmen için sınıf geneli: en çok gelişen ve en zayıf kalan beceri.
-
-## 4. Ölçüm yöntemi
-
-"Düşünme becerisi" belirsiz bir kavram olduğu için ölçümü bilinen bir çerçeveye dayandırıyoruz: **Revize Bloom Taksonomisi**.
-
-| Seviye | Öğrenci ne yapabiliyor? | Örnek soru (Algoritmalar) |
+| # | Aşama | Uygulamada ne olur? |
 |---|---|---|
-| Hatırlama | Tanımı söyler | "İkili arama nedir?" |
-| Anlama | Kendi cümleleriyle açıklar | "İkili arama neden sıralı dizi ister?" |
-| Uygulama | Bilgiyi yeni bir duruma taşır | "Bu dizide 42'yi ikili aramayla bulurken hangi adımlar izlenir?" |
-| Analiz | Parçalar ve karşılaştırır | "Bağlı liste ve dizi, ekleme işleminde neden farklı davranır?" |
-| Değerlendirme | Gerekçeli karar verir | "Telefon rehberi uygulaması için hangi yapıyı seçersin, neden?" |
-| Yaratma | Yeni bir çözüm önerir | "Sık aranan isimleri hızlı bulan bir yapı tasarla." |
+| 1 | Hazırlık | Öğretmen sınıfı, soruyu, değerlendirme ölçütlerini ve kapsülün açılacağı tarihi belirler. |
+| 2 | İlk yanıt | Öğrenci cevabını yazar ve cevabından ne kadar emin olduğunu belirtir. Sistem yanıtı kilitler. |
+| 3 | İkinci yanıt | Belirlenen gün geldiğinde öğrenci, ilk cevabını görmeden aynı soruyu yeniden yanıtlar. |
+| 4 | Karşılaştırma | Yapay zekâ iki yanıttan alıntılar yaparak yeni kavramları, değişen açıklamaları ve açık kalan noktaları gösterir. |
+| 5 | Geri bildirim | Öğrenci gelişimini görür. Öğretmen sınıfın ihtiyacına göre kısa bir tekrar etkinliği seçer. |
 
-Her cevap dört ölçüte göre 0–4 arası puanlanır:
+### Bir günlük prototipin hedefi
 
-1. **Doğruluk:** Söylenen şey teknik olarak doğru mu?
-2. **Gerekçelendirme:** İddiasını neden'iyle destekliyor mu?
-3. **Bağlantı kurma:** Kavramlar arasında ilişki kuruyor mu?
-4. **Ulaşılan seviye:** Sorunun hedeflediği Bloom seviyesine gerçekten çıkabilmiş mi? Örneğin değerlendirme sorusuna sadece tanım vermek, hatırlama seviyesinde kalmak demektir.
+Ekip tüm akışı tek bir sınıf, bir açık uçlu soru ve iki yanıtla gösterebilmeli. Jüri demosunda tarih ilerletme özelliği bekleme süresini canlandırır.
 
-**Kanıt zorunlu.** Agent hiçbir puanı kanıtsız veremez. Her puan, öğrencinin cevabından doğrudan alıntı ve kısa bir gerekçe ile kaydedilir. Raporu okuyan kişi puanın nereden geldiğini görebilir.
+## 2. Sınıf ve kapsül yönetimi
 
-**Gelişim** her ölçüt ve her seviye için ayrı hesaplanır: dönem sonu puanı eksi dönem başı puanı. Tek bir "düşünme puanı" yerine bir beceri profili verilir.
+### Öğretmen paneli
 
-## 5. Tutarlılık: AI'ın puanına neden güvenebiliriz?
+Öğretmen ders, seviye ve dönem bilgileriyle sınıf oluşturur. Öğrenciler sınıfa sınıf kodu veya QR kodla katılır. Panelde yaklaşan açılışlar, bekleyen yanıtlar, katılım oranı ve sınıf raporları yer alır.
 
-- **Yapılandırılmış çıktı:** Puanlar serbest metin değil, şemaya uygun JSON olarak üretilir ve kodda doğrulanır.
-- **Çift değerlendirme:** Her cevap iki kez bağımsız puanlanır. İki puan arasındaki fark 1'den büyükse agent üçüncü bir değerlendirme yapar ve sonucu "düşük güven" olarak işaretler.
-- **Aynı rubrik, aynı ölçek:** Dönem başı ve dönem sonu cevapları birebir aynı rubrikle puanlanır. Karşılaştırma bu sayede anlamlı olur.
-- **Öğretmen son sözü söyler:** Düşük güvenli puanlar öğretmen ekranında öne çıkar ve öğretmen bunları düzeltebilir.
+> Örnek panel: 4 sınıf, 120 öğrenci. 24 kapsülün 16'sı tamamlanmış, 8'i açılmayı bekliyor. Katılım oranı %92.
 
-## 6. Agentic mimari
+### Kapsül oluşturma formu
 
-Sistem tek bir prompt'tan metin döndürmez. Agent, araçları kendisi seçip sırayla çağırarak çok adımlı bir işi yürütür.
-
-**Akış:** `Arayüz -> Agent -> Araçlar -> Veritabanı -> Rapor`
-
-**Agent araçları**
-
-| Araç | Ne yapar? |
+| Alan | Örnek kayıt |
 |---|---|
-| `generate_question_set` | Konu ve hedef seviyelere göre paralel iki soru seti üretir |
-| `save_questions` | Onaylanan soruları veritabanına yazar |
-| `get_responses` | Bir öğrencinin belirli dönemdeki cevaplarını getirir |
-| `score_response` | Bir cevabı rubriğe göre puanlar, kanıt ve gerekçe üretir |
-| `verify_score` | İki puan arasında tutarsızlık varsa yeniden değerlendirir |
-| `compare_periods` | Dönem başı ve dönem sonu puanlarını karşılaştırır |
-| `get_class_stats` | Sınıf genelindeki güçlü ve zayıf becerileri hesaplar |
-| `save_report` | Hazırlanan raporu kaydeder |
+| Başlık ve sınıf | İklim Değişikliği / Coğrafya / 9-A |
+| Soru | Küresel ısınma neden oluşur? |
+| İlk yanıt ve açılış tarihi | 19 Eylül 2026 ve 19 Aralık 2026 |
+| Beklenen kazanım | Sera etkisini neden-sonuç ilişkisiyle açıklayabilme |
+| Anahtar kavramlar | Karbon, atmosfer, sera gazı |
+| Soru kaynağı | Öğretmenin yazdığı ya da yapay zekânın önerilerinden seçtiği soru |
 
-**Rapor oluşturma akışı**
-1. Öğretmen ya da öğrenci raporu ister. Agent `get_responses` ile iki dönemin cevaplarını çeker.
-2. Henüz puanlanmamış her cevap için `score_response` çağırır.
-3. Tutarsız puanlarda `verify_score` ile yeniden değerlendirir.
-4. `compare_periods` ile seviye ve ölçüt bazında farkları hesaplar.
-5. Kanıtlara dayanarak yorum ve öneri yazar, `save_report` ile kaydeder ve arayüze sunar.
+### Öğrenci paneli ve kapsül durumları
 
-Puanlama ve karşılaştırma hesapları kodda yapılır. LLM yorumlama, puanlama ve yazma işini yapar. Böylece sayılar tekrar edilebilir, yorumlar da gerçek cevaplardan beslenir.
+Öğrenci kapsüllerini tarihe göre sıralı görür. İlk yanıtını verdikten sonra açılışa kalan süreyi takip eder. İkinci yanıtı gönderdiğinde karşılaştırma ekranı açılır.
 
-## 7. Neden agent?
+| Durum | Kullanıcının yapabileceği işlem |
+|---|---|
+| `Draft` / Taslak | Öğretmen soruyu ve ölçütleri düzenler. |
+| `Active` / Açık | Öğrenci ilk yanıtını gönderir. |
+| `Locked` / Kilitli | Öğrenci açılış tarihini görür. İlk yanıt gizlidir. |
+| `Ready` / Hazır | Öğrenci ikinci yanıtını verir. |
+| `Completed` / Tamamlandı | İki yanıt ve gelişim raporu birlikte görüntülenir. |
 
-Normal bir web uygulaması soruları saklar ve cevapları toplar ama açık uçlu bir cevabın hangi düşünme seviyesine ulaştığına karar veremez. Tek bir prompt ise yirmi cevabı tutarlı biçimde puanlayamaz, kendi puanını doğrulayamaz ve veritabanındaki iki farklı dönemi karşılaştıramaz. Time Capsule'da agent:
+## 3. Örnek gelişim raporu: "Depremler neden meydana gelir?"
 
-- Hangi cevabın puanlanması gerektiğine karar verir.
-- Kendi puanını kontrol eder, tutarsızlıkta yeniden değerlendirir.
-- Veriyi çekip hesaplatır ve sonuçtan rapor çıkarır.
+**Eylül / İlk yanıt**
+> "Depremler yerin altında oluşan hareketlerden dolayı meydana gelir."
 
-Bu iş, bir öğretmenin saatlerini alan bir sürecin otomatik ve gerekçeli olarak yürütülmesidir.
+**Aralık / İkinci yanıt**
+> "Tektonik levhaların hareketleri sonucunda fay hatlarında gerilim birikir. Biriken enerjinin aniden açığa çıkmasıyla sismik dalgalar oluşur ve deprem meydana gelir."
 
-## 8. Demo senaryosu (5 dakika)
+**Öğrenciye geri bildirim:** İlk yanıtında yer altındaki hareketlerden söz etmiştin. Şimdi gerilim birikimi ile sismik dalgalar arasındaki ilişkiyi de açıklıyorsun.
 
-1. **(30 sn) Problem:** "Not, öğrencinin ne bildiğini söyler. Nasıl düşündüğünün değişip değişmediğini söylemez."
-2. **(1 dk) Öğretmen ekranı:** Konu girilir, agent paralel soru setlerini canlı üretir.
-3. **(1 dk) Öğrenci ekranı:** Demo öğrencisinin dönem başı cevapları sistemde hazır durur. Jürinin önünde dönem sonu cevaplarından biri canlı yazılır.
-4. **(1,5 dk) Rapor:** Agent'ın adımları ekranda akar (cevaplar çekiliyor → puanlanıyor → doğrulanıyor → karşılaştırılıyor). Ardından seviye bazında önce / sonra grafiği, kanıt alıntıları ve öneriler gösterilir.
-5. **(1 dk) Öğretmen görünümü:** Sınıfın en zayıf kaldığı beceri ve bunun derse etkisi.
+### İki yanıtta hangi ölçütler değişti?
 
-Demo öğrencisinin dönem başı cevapları önceden girilmiş veridir. Puanlama, karşılaştırma ve raporun tamamı canlı ve gerçek LLM çağrılarıyla üretilir. Bu durum README'de açıkça belirtilir.
+| Ölçüt | Eylül | Aralık |
+|---|---|---|
+| Kavramsal bilgi | 30 | 85 |
+| Neden-sonuç ilişkisi | 25 | 90 |
+| Terim kullanımı | 15 | 85 |
+| Açıklama yeterliliği | 35 | 90 |
 
-## 9. 8 saatlik kapsam
+Puanlar 100 üzerindendir ve kurgusal demo verileridir. Arayüzde her ölçüt için iki çubuk gösterilir: gri çubuk eylül, yeşil çubuk aralık yanıtıdır. Öğretmen her ölçütü ve puanın gerekçesini kontrol eder.
 
-**Yapılacak**
-- Tek ders, tek konu üzerinden uçtan uca akış.
-- Öğretmen, öğrenci ve rapor ekranları.
-- Giriş ekranı yerine basit öğrenci seçimi. Jüri test hesabıyla uğraşmaz.
-- SQLite veritabanı, canlı sunucuda çalışır.
-- Agent adımlarının arayüzde görünmesi.
+### Yanıttan kanıt ve takip sorusu
 
-**Yapılmayacak**
-- Kullanıcı kayıt ve yetkilendirme sistemi.
-- Birden çok ders ve dönem yönetimi.
-- Okul sistemleriyle entegrasyon.
+"Gerilim birikir" ve "enerjinin aniden açığa çıkması" ifadeleri, öğrencinin olayların sırasını açıklayabildiğini gösteriyor. Öğretmen bir sonraki adımda şu soruyu sorabilir: "Sismik dalgalar yer yüzeyinde nasıl hissedilir?"
 
-## 10. Teknoloji yığını
+### Sınıf raporu
 
-- **Backend:** Node.js, Express
-- **Frontend:** React (Vite)
-- **Veritabanı:** SQLite
-- **LLM:** Sponsor tarafından sağlanan API anahtarı, tool-calling destekli model
-- **Deploy:** nginx ve systemd, `group6.gdgoncampusyu.com`
+Örnek bir sınıfta 30 öğrencinin 24'ü yeni kavramları doğru kullanırken 8'i neden-sonuç ilişkisini açıklamakta zorlanmış olabilir. Bu iki grup örtüşebilir. Öğretmen anonim örnekleri inceleyip ortak bir tekrar etkinliği planlar.
 
-**Veri modeli**
-- `courses`: ders ve konu
-- `questions`: soru metni, dönem (başı / sonu), hedef Bloom seviyesi
-- `students`: öğrenci
-- `responses`: öğrenci, soru, cevap metni
-- `scores`: cevap, ölçüt, puan, kanıt alıntısı, gerekçe, güven durumu
-- `reports`: öğrenci, rapor metni, oluşturulma zamanı
+## 4. Kişisel öğrenme geçmişi
 
-## 11. Jüri sorabilir
+### Cevaptan emin olma düzeyi
 
-**"Düşünme becerisini gerçekten ölçebiliyor musunuz?"**
-Mutlak bir ölçüm iddia etmiyoruz. Aynı öğrencinin aynı rubrikle iki farklı zamandaki cevaplarını karşılaştırıyoruz, yani göreli bir gelişim ölçüyoruz. Her puan cevaptan alıntıyla destekleniyor ve doğrulanabiliyor.
+Öğrenci her yanıt için 0 ile 100 arasında bir eminlik değeri seçer. Öğretmen bu beyanı, aynı cevabın ölçütlere göre aldığı yeterlilik puanıyla yan yana görür.
 
-**"AI yanlış puan verirse?"**
-Her cevap iki kez puanlanıyor. Fark büyükse üçüncü değerlendirme yapılıyor ve puan "düşük güven" olarak işaretleniyor. Öğretmen bu puanları görüp düzeltebiliyor.
+| Örnek öğrenci | Eminlik | Yeterlilik | Öğretmenin takip sorusu |
+|---|---|---|---|
+| A | %30 | %85 | Hangi kısımdan emin olamadın? |
+| B | %90 | %40 | Bu sonuca nasıl ulaştın? |
+| C | %80 | %85 | Başka bir örnek verebilir misin? |
 
-**"Öğrenci ikinci seferde aynı cevabı ezberleyip yazarsa?"**
-İki dönemin soruları paralel: aynı becerileri ölçüyorlar ama içerikleri farklı.
+Bu karşılaştırma yalnızca ilgili yanıtı kapsar. Öğrencinin kişiliği veya genel özgüveni hakkında sonuç çıkarılmaz.
 
-**"Bu neden sadece bir ChatGPT prompt'u değil?"**
-Agent veritabanından veri çekiyor, cevapları tek tek puanlıyor, kendi puanını doğruluyor, hesaplamaları araçlara yaptırıyor ve sonuçtan rapor üretiyor. Bu çok adımlı ve araç kullanan bir süreç.
+### Bilgi ağı / Knowledge DNA
 
-**"Demoda bir dönem nasıl geçti?"**
-Dönem başı cevapları hazır veri olarak girildi. Dönem sonu cevabı jürinin önünde canlı yazıldı. Analiz tamamen canlı yapılıyor.
+Her kapsülde kavramlar ve aralarındaki ilişkiler görünür hâle gelir. Örneğin "fosil yakıt kullanımı" ile "atmosferdeki karbondioksit artışı" arasındaki bağlantı öğrencinin kendi cümlesiyle gösterilir. Açıklamalar dört etiketten birini alır: yeni, doğru, kısmi ve hatalı.
 
-## 12. İş bölümü önerisi
+### Kalıcılık ve dönem hikâyesi
+
+Aynı kavram için bir hafta, bir ay ve dönem sonunda farklı sorular sorulabilir. Öğrenci kendi yanıtlarını bir zaman çizelgesinde izler. Dönem sonunda yapay zekâ bu yanıtlardan örnekler seçerek kısa bir gelişim hikâyesi hazırlar.
+
+### Kapsül türleri
+
+| Tür | Öğrencinin yapacağı çalışma |
+|---|---|
+| Bilgi ve problem çözme | Bir kavramı açıklar veya çözüm adımlarını karşılaştırır. |
+| Düşünce ve yaratıcılık | Fikrini gerekçelendirir ve alternatif çözümler önerir. |
+| Hedef ve gelecek | Hedeflerini yazar, dönem sonunda gerçekleşenleri inceler. |
+| Mektup | Gelecekteki kendisine özel bir mesaj bırakır. |
+
+İsteğe bağlı rozetler ilk yanıtı, beş kapsülü tamamlamayı, yeni kavramlar kullanmayı ve düzenli katılımı ödüllendirir. Öğrenciler arasında sıralama yapılmaz.
+
+## 5. Uygulama planı: bir günlük hackathon
+
+### Kapsam
+
+| Öncelik | Özellikler |
+|---|---|
+| İlk sürüm | İki rolün (öğretmen ve öğrenci) paneli, kapsül formu, yanıtların kilitlenmesi, ikinci yanıt, yapay zekâ karşılaştırması ve gelişim grafiği |
+| Süre kalırsa | Eminlik karşılaştırması, bilgi ağı ve sınıf özeti |
+| Sonraki sürüm | Rozetler, veli raporları, bildirimler, kişisel mektuplar ve QR kodla katılım |
+
+### Görev dağılımı (3 kişi)
 
 | Kişi | Sorumluluk |
 |---|---|
-| 1 | Agent ve araçlar: LLM entegrasyonu, puanlama, doğrulama, rapor |
-| 2 | Backend ve veritabanı: API, SQLite şeması, demo verisi, deploy |
-| 3 | Frontend: öğretmen, öğrenci ve rapor ekranları, grafikler, sunum |
+| 1 | Veritabanı ve API |
+| 2 | Ekranlar ve grafikler |
+| 3 | Yapay zekâ entegrasyonu, örnek veriler ve demo testi |
+
+### Önerilen teknik yapı
+
+- **Arayüz:** React, Vite ve Tailwind CSS
+- **Grafikler:** Recharts
+- **Kavram ağı:** React Flow
+- **Backend:** .NET Web API, Entity Framework Core
+- **Veritabanı:** SQLite (takımın sunucusunda)
+- **Kimlik doğrulama:** Firebase Authentication
+- **Yapay zekâ:** Sunucu, analiz için hackathon sponsorunun sağladığı API anahtarıyla tool-calling destekleyen bir dil modelini çağırır.
+
+### Firebase kullanımı
+
+Firebase'i organizasyonun kurallarına uyduğu her yerde kullanıyoruz. Katılımcı rehberi iki şey istiyor: uygulama **veritabanı dahil** takıma verilen sunucuda çalışmalı ve canlı link `http://group6.gdgoncampusyu.com` olmalı. Buna göre:
+
+| Firebase servisi | Kullanım | Neden? |
+|---|---|---|
+| Authentication | ✅ Kullanılıyor | Kullanıcı girişi ve kimlik doğrulama. Veritabanı sayılmaz, kurala uyar. |
+| Firestore | ❌ Kullanılmıyor | Veritabanının takımın sunucusunda çalışması gerekiyor. Veri sunucudaki SQLite'ta tutulur. |
+| Hosting | ❌ Kullanılmıyor | Canlı link takımın alan adında olmalı. Arayüz aynı sunucudan nginx ile yayınlanır. |
+| Storage | ➖ Şimdilik yok | Kapsamda dosya yükleme yok. İhtiyaç olursa organizasyona danışılarak eklenir. |
+
+> Organizasyon Firestore veya Hosting kullanımına onay verirse bu tablo güncellenir.
+
+### Giriş ve katılım
+
+- Öğretmen ve öğrenci Firebase Authentication ile e-posta ve şifre kullanarak giriş yapar.
+- Öğretmen sınıf oluşturduğunda sistem bir sınıf kodu üretir. Öğrenci bu kodu girerek sınıfa katılır.
+- Kullanıcının rolü (öğretmen veya öğrenci) Firebase'de değil, backend'deki `Users` tablosunda tutulur. Kullanıcı bu tabloya Firebase UID'siyle bağlanır.
+- Jüri için hazır bir öğretmen ve bir öğrenci test hesabı README'de ve teslim formunda paylaşılır.
+
+### Veri modeli
+
+| Veri grubu | Tablolar |
+|---|---|
+| Kullanıcı ve sınıf | `Users` (Firebase UID, ad, rol), `Classes`, `ClassStudents` |
+| Kapsül ve yanıt | `Capsules`, `Questions`, `Responses` |
+| Analiz ve gelişim | `AIAnalyses`, `Concepts`, `Achievements` |
+
+### API uçları
+
+| Metot | Yol |
+|---|---|
+| `POST` | `/api/classes` |
+| `POST` | `/api/classes/join` |
+| `POST` | `/api/capsules` |
+| `GET` | `/api/capsules` |
+| `GET` | `/api/capsules/{id}` |
+| `POST` | `/api/capsules/{id}/responses` |
+| `POST` | `/api/capsules/{id}/analyze` |
+| `GET` | `/api/classes/{id}/analytics` |
+| `GET` | `/api/students/{id}/progress` |
+| `GET` | `/api/students/{id}/knowledge-map` |
+
+### Jüri demosu
+
+1. Şu soruyla başlayın: "Üç ay önce yanlış düşündüğünüz hangi konuda bugün fikriniz değişti?"
+2. Kurgusal bir ilk yanıtı kilitleyin.
+3. Demo saatini üç ay ileri alın ve jüriden ikinci yanıtı isteyin.
+4. Kapsülü açıp değişen ifadeleri ve öğretmenin takip sorusunu gösterin.
+
+## 6. Agentic mimari
+
+### Neden agent?
+
+Normal bir web uygulaması iki yanıtı saklayıp yan yana gösterebilir. Ancak hangi kavramın yeni olduğuna, hangi açıklamanın derinleştiğine ve hangi yanlışın sürdüğüne karar veremez. Tek bir prompt ise yirmi öğrencinin yanıtlarını tutarlı bir ölçütle puanlayamaz, kendi puanını kontrol edemez ve veritabanındaki sınıf verisinden rapor çıkaramaz. TimeCapsule AI'da agent bu işi adım adım ve araç kullanarak yürütür.
+
+**Akış:** `Arayüz -> .NET API -> Agent -> Araçlar -> SQLite -> Rapor`
+
+### Agent araçları
+
+| Araç | Ne yapar? |
+|---|---|
+| `get_capsule` | Kapsülün sorusunu, beklenen kazanımını, anahtar kavramlarını ve ölçütlerini getirir |
+| `get_responses` | Öğrencinin ilk ve ikinci yanıtını, eminlik değerleriyle birlikte getirir |
+| `extract_concepts` | Her yanıttaki kavramları ve kavramlar arası ilişkileri çıkarır, bunları yeni, doğru, kısmi veya hatalı olarak etiketler |
+| `score_response` | Yanıtı dört ölçüte göre 0–100 arası puanlar. Her puan için yanıttan alıntı ve gerekçe yazar |
+| `verify_score` | Aynı yanıtı ikinci kez bağımsız puanlar. Fark büyükse puanı "düşük güven" olarak işaretler |
+| `compare_responses` | İki yanıtın puan farklarını kodda hesaplar, değişen ve açık kalan noktaları çıkarır |
+| `suggest_follow_up` | Öğretmen için bir takip sorusu, öğrenci için kısa bir geri bildirim önerir |
+| `get_class_stats` | Sınıf genelinde güçlü ve zayıf kalan ölçütleri hesaplar |
+| `save_analysis` | Sonucu `AIAnalyses` ve `Concepts` tablolarına kaydeder |
+
+### Karşılaştırma akışı (`POST /api/capsules/{id}/analyze`)
+
+1. Öğrenci ikinci yanıtı gönderir. Agent `get_capsule` ve `get_responses` ile veriyi çeker.
+2. `extract_concepts` ile her iki yanıttaki kavramları ve ilişkileri çıkarır.
+3. Her yanıt için `score_response` çağırır, ardından `verify_score` ile puanı kontrol eder.
+4. `compare_responses` ile farkları hesaplar.
+5. `suggest_follow_up` ile geri bildirim ve takip sorusu üretir.
+6. `save_analysis` ile sonucu kaydeder ve kapsülü `Completed` durumuna getirir.
+
+Puan farkları ve sınıf istatistikleri kodda hesaplanır. LLM yalnızca yorumlama, puanlama ve yazma işini yapar. Bu sayede sayılar tekrar edilebilir, yorumlar da öğrencinin gerçek cümlelerine dayanır. Agent'ın adımları arayüzde canlı olarak gösterilir.
+
+> Bu dokümandaki puanlar örnek verilerdir. Uygulamada tüm analizler gerçek LLM çağrılarıyla üretilir. Rehbere göre sabitlenmiş (hardcoded) veya sahte AI yanıtları puan kaybettirir.
+
+## 7. Güvenlik
+
+### Kimlik ve rol kontrolü
+
+- API her istekte `Authorization: Bearer <token>` başlığındaki Firebase ID token'ını Firebase Admin SDK ile doğrular. Token'ı olmayan istek `401` alır.
+- Yetki rol bazında kontrol edilir. Sınıf ve kapsül oluşturma, sınıf raporları ve analizi görüntüleme yalnızca öğretmene açıktır. Öğrenci yalnızca kendi yanıtlarını ve raporunu görebilir.
+- Öğretmen yalnızca kendi sınıflarının verisine, öğrenci yalnızca üyesi olduğu sınıfların kapsüllerine erişebilir. Başkasına ait bir kaynağa erişim isteği `403` alır.
+- Kilitli kapsülde ilk yanıt açılış tarihinden önce **sunucudan da** dönmez. Gizleme sadece arayüzde yapılmaz.
+- Demo için tarih ilerletme özelliği yalnızca demo modunda ve öğretmen rolüyle çalışır.
+
+### Gizli anahtar yönetimi
+
+- LLM API anahtarı ve Firebase servis hesabı bilgileri yalnızca sunucudaki `.env` dosyasında tutulur. `.env` dosyası `.gitignore` içindedir ve repoda yalnızca `.env.example` bulunur.
+- LLM çağrıları sadece backend'den yapılır. Tarayıcıya hiçbir gizli anahtar gönderilmez. Arayüzdeki Firebase web yapılandırması gizli bilgi değildir.
+- Sunucu şifresi ve erişim bilgileri hiçbir dosyaya yazılmaz.
+
+### Girdi ve AI güvenliği
+
+- Tüm istek gövdeleri backend'de doğrulanır: zorunlu alanlar, tarih aralıkları, eminlik değerinin 0–100 arasında olması ve yanıtlar için uzunluk sınırı.
+- Yapay zekâ kullanan uçlarda (`/analyze`, soru önerisi) kullanıcı başına istek sınırı (rate limit) uygulanır.
+- Prompt injection önlemi: öğrenci yanıtı prompt'a talimat olarak değil, ayrılmış bir veri alanı olarak verilir. Model çıktısı şemaya uygun JSON olarak istenir ve kaydedilmeden önce kodda doğrulanır. Şemaya uymayan çıktı reddedilir ve yeniden denenir.
+- Veritabanı sorguları Entity Framework Core ile parametreli çalışır.
+- Ekranda gösterilen tüm kullanıcı metinleri React'in varsayılan kaçışıyla (escape) basılır.
+
+### Öğrenci verisi gizliliği
+
+- LLM'e öğrencinin adı veya e-postası gönderilmez. Yalnızca soru, ölçütler ve yanıt metni gönderilir.
+- Sınıf raporlarında öğrenci örnekleri anonim gösterilir.
+- Eminlik karşılaştırması yalnızca ilgili yanıtı kapsar. Öğrencinin kişiliği hakkında sonuç çıkarılmaz.
+- Demo için kurgusal öğrenci verisi kullanılır. Gerçek öğrenci verisi kişisel veri sayılır ve KVKK kapsamında değerlendirilir.
+
+## 8. Yayın ve teslim
+
+- **Sunucu:** Organizasyonun takıma verdiği sunucu (VM). Uygulama ve SQLite veritabanı bu sunucuda çalışır.
+- **Alan adı:** `http://group6.gdgoncampusyu.com`. Rehbere göre HTTP yeterlidir.
+- **Yayın:** nginx arayüzü sunar ve `/api` isteklerini backend'e yönlendirir. Backend systemd servisi olarak çalışır.
+- **Teslim:** Repo 19:00'da public olmalıdır. README, rehberdeki şablona göre doldurulur; mimari akış, kullanılan hazır şablonlar ve jüri test hesapları README'de yer alır.
+- **Code freeze:** 19:00'dan sonra yeni özellik commit'i yapılmaz. 18:30'da yeni özellik eklemeyi bırakıp canlı yayını ve README'yi kontrol ediyoruz.
