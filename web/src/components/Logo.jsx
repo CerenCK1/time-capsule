@@ -14,12 +14,14 @@ export function LogoMark({ className }) {
   )
 }
 
-export default function Logo({ className }) {
+// tone="light" for dark backgrounds.
+export default function Logo({ tone = 'dark', className }) {
+  const light = tone === 'light'
   return (
     <span className={cx('inline-flex items-center gap-2.5', className)}>
       <LogoMark />
-      <span className="text-lg font-extrabold tracking-tight text-ink">
-        TimeCapsule <span className="text-brand-600">AI</span>
+      <span className={cx('text-lg font-extrabold tracking-tight', light ? 'text-white' : 'text-ink')}>
+        TimeCapsule <span className={light ? 'text-glow' : 'text-brand-600'}>AI</span>
       </span>
     </span>
   )
