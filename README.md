@@ -19,7 +19,7 @@ The project is being built during the hackathon. This table is updated before su
 | Agent analysis and progress report | Planned |
 | Teacher review, class summary and demo mode | Planned |
 
-The sections below describe the intended design. Work is split in the [task plan](docs/proje-tanimi.md#10-görev-planı).
+The sections below describe the intended design. Work is split in the [task plan](docs/gorevler/README.md).
 
 ## Test / demo accounts
 
@@ -145,9 +145,9 @@ Every `/api` route requires an `Authorization: Bearer <Firebase ID token>` heade
 
 ## Contributing
 
-1. Pick your task in the [task plan](docs/proje-tanimi.md#10-görev-planı) and edit only the files it lists.
-2. Branch from an up-to-date `main`, for example `feature/e2-ogrenci-api`.
-3. Open a pull request to `main` with the task code in its title, for example `[E2] Student API`.
+1. Pick your task in the [task plan](docs/gorevler/README.md) and edit only the files it lists.
+2. Branch from an up-to-date `main`, for example `feature/e4-hesap-ve-sinif`.
+3. Open a pull request to `main` with the task code in its title, for example `[E4] Account and class API`.
 4. Merge once CI passes and a teammate has looked at it.
 
 ## Deployment
@@ -178,7 +178,8 @@ The school Wi-Fi blocks SSH and the server's domain, so use a mobile hotspot.
 
 The detailed documents are in Turkish.
 
-- [Project description and task plan](docs/proje-tanimi.md)
+- [Task plan](docs/gorevler/README.md)
+- [Project description](docs/proje-tanimi.md)
 - [Architecture](docs/mimari.md)
 - [Database and API](docs/veritabani-ve-api.md)
 - [Agent](docs/agent.md)

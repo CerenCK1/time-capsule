@@ -7,6 +7,7 @@ TimeCapsule AI'ın nasıl kurulacağını anlatır. Ürünün ne yaptığı ve k
 | Bu dosya | Genel yapı, kararlar, klasörler, durumlar, ekranlar, demo, sunucu, iş bölümü | Herkes |
 | [veritabani-ve-api.md](veritabani-ve-api.md) | Tablolar, API uçları, örnek yanıtlar | Herkes |
 | [agent.md](agent.md) | Araçlar, karar noktaları, puanlama, Gemini kullanımı | Ceren |
+| [gorevler/](gorevler/README.md) | Kim, neyi, hangi sırayla yapacak | Herkes |
 | [graphify.md](graphify.md) | Projenin bilgi grafı ve Claude Code ile kullanımı | Herkes |
 
 > **Bugünkü durum (19 Aralık 2026):** Kodda Firebase girişi, `GET /api/me` ve `GET /health` çalışıyor. Geri kalan her şey bu belgelerdeki tasarıma göre yazılacak.
@@ -52,12 +53,12 @@ flowchart LR
 
 ## 2. Klasörler
 
-Her dosyanın tek sahibi vardır, ayrıntısı [görev planında](proje-tanimi.md#10-görev-planı). Kişi 1 Egemen, Kişi 2 Umut, Kişi 3 Ceren'dir. Başkasının dosyasında değişiklik gerekiyorsa önce ona haber verin, böylece merge çakışmaları azalır.
+Her dosyanın tek sahibi vardır, ayrıntısı [görev planında](gorevler/README.md). Kişi 1 Egemen, Kişi 2 Umut, Kişi 3 Ceren'dir. Başkasının dosyasında değişiklik gerekiyorsa önce ona haber verin, böylece merge çakışmaları azalır.
 
 | Yol | İçerik | Sahibi |
 |---|---|---|
 | `src/index.js` | Sunucuyu başlatır, veritabanını açar, yarım kalan analizleri yeniden kuyruğa koyar | Kişi 1 |
-| `src/app.js` | `createApp({ db, llm, verifyIdToken, now, webDist })`: route'ları bağlar | Kişi 1 |
+| `src/app.js` | `createApp({ db, queue, config, verifyIdToken, now, webDist })`: route'ları bağlar | Kişi 1 |
 | `src/auth.js` | Firebase token doğrulama (hazır) | Kişi 1 |
 | `src/config.js` | Ortam değişkenlerini okur ve denetler | Kişi 1 |
 | `src/db/` | `schema.sql`, bağlantı ve ilk kurulum | Kişi 1 |
@@ -251,7 +252,7 @@ Veritabanı bilerek uygulama klasörünün dışında durur. `deploy.sh` sunucud
 | 2 - Umut | Tasarım sistemi, öğrenci ekranları, rapor, grafikler, telefon görünümü |
 | 3 - Ceren | Agent, puanlama, analiz ve onay API'si ile arayüzü, README |
 
-Görev kodları, saatler ve dosya sahipliği [görev planında](proje-tanimi.md#10-görev-planı).
+Görev kodları, saatler ve dosya sahipliği [görev planında](gorevler/README.md).
 
 Her adım canlı sunucuda çalışır hâle gelmeden sonrakine geçmeyin:
 

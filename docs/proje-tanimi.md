@@ -4,7 +4,7 @@
 
 Öğrenci aynı soruyu üç ay arayla iki kez yanıtlar. İkinci yanıtını gönderdiğinde zaman kapsülü açılır. Öğrenci iki açıklamasını yan yana görür ve düşüncesinde neyin değiştiğini kendi cümlelerinden takip eder.
 
-Bu belge ürünün ne yaptığını ve nedenini anlatır. Teknik tasarım ayrı dosyalarda: [mimari](mimari.md), [veritabanı ve API](veritabani-ve-api.md), [agent](agent.md). Kimin ne yapacağı [görev planında](#10-görev-planı).
+Bu belge ürünün ne yaptığını ve nedenini anlatır. Teknik tasarım ayrı dosyalarda: [mimari](mimari.md), [veritabanı ve API](veritabani-ve-api.md), [agent](agent.md). Kimin ne yapacağı [görev listesinde](gorevler/README.md).
 
 ## 1. Proje özeti
 
@@ -191,7 +191,7 @@ Süre yetmezse nelerin hangi sırayla çıkarılacağı [mimaride](mimari.md#9-i
 | Umut | Tasarım odaklı frontend: tasarım sistemi, öğrenci ekranları, rapor |
 | Ceren | Full stack: agent, analiz API'si, öğretmen onayı arayüzü |
 
-Görevlerin tamamı, sırası ve kimin hangi dosyada çalıştığı [görev planında](#10-görev-planı).
+Görevlerin tamamı, sırası ve kimin hangi dosyada çalıştığı [görev listesinde](gorevler/README.md).
 
 ### Önerilen teknik yapı
 
@@ -332,130 +332,4 @@ Son söz öğretmende. Agent'ın emin olamadığı puan öğrenciye gösterilmed
 
 ## 10. Görev planı
 
-Herkes görevini buradan takip eder. Plan 19 Aralık 2026 saat 16.30'a göre kuruldu, saatler hedeftir. Teknik ayrıntılar [mimari](mimari.md), [veritabanı ve API](veritabani-ve-api.md) ve [agent](agent.md) belgelerinde.
-
-| Kişi | Rol | Sorumluluk |
-|---|---|---|
-| **Egemen** | Full stack | Veritabanı, öğrenci ve öğretmen API'si, öğretmen ekranları, demo modu, deploy |
-| **Umut** | Tasarım odaklı frontend | Tasarım sistemi, giriş, öğrenci ekranları, rapor ekranı, telefon görünümü |
-| **Ceren** | Full stack | Agent, puanlama, analiz ve onay API'si, öğretmen onayı ve sınıf özeti arayüzü |
-
-### Sıralama
-
-| Aşama | Egemen | Umut | Ceren | Aşama sonunda ne çalışıyor? |
-|---|---|---|---|---|
-| **1. Temel** 16.30-17.00 | E1 | U1 | C1 | Boş iskelet `main`'de ve canlıda |
-| **2. İnce yol** 17.00-17.45 | E2 | U2 | C2 | Öğrenci iki yanıtı gönderir, agent çalışır |
-| **3. Rapor ve öğretmen** 17.45-18.15 | E3 | U3 | C3 | Rapor açılır, öğretmen puanı onaylar |
-| **4. Demo** 18.15-18.30 | E4 | U4 | C4 | Jüri akışı baştan sona dener |
-| **5. Teslim** 18.30-19.00 | Birlikte | Birlikte | Birlikte | Yeni özellik yok, kontrol ve teslim |
-
-Aynı aşamadaki üç görev birbirini beklemez. Sonraki aşamaya geçmeden önce üç PR da merge edilir ve herkes `main`'i çeker. Geciken olursa diğerleri örnek yanıtlarla devam eder.
-
-### Çakışmayı önleyen kurallar
-
-1. Herkes yalnızca görevinde yazan dosyalara dokunur. Başkasının dosyasında değişiklik gerekiyorsa sahibinden isteyin.
-2. Ortak dosyaları tek kişi, tek seferde hazırlar:
-
-   | Dosya | Sahibi | Nasıl? |
-   |---|---|---|
-   | Kökteki `package.json` ve `package-lock.json`, `src/app.js`, `src/index.js` | Egemen | E1 bütün backend paketlerini kurar ve bütün route dosyalarını boş hâlde bağlar |
-   | `web/package.json` ve `web/package-lock.json`, `web/src/App.jsx`, `web/src/index.css`, `web/src/api.js` | Umut | U1 bütün arayüz paketlerini kurar, sayfaları ve aşağıdaki öğretmen bileşenlerini boş dosya olarak bağlar |
-   | `README.md` | Ceren | Yalnızca C4'te değişir |
-   | `docs/veritabani-ve-api.md` | Egemen | Sözleşme değişirse önce gruba yazılır, sonra dosya değişir |
-
-3. E1 ve U1 boş dosyaları oluşturur. Merge olduktan sonra dosya, görevinde adı geçen kişiye aittir.
-4. Her görev tek dal ve tek PR'dır: `feature/e2-ogrenci-api` gibi. PR başlığı görev koduyla başlar: `[E2] Öğrenci API'si`.
-5. Merge'den önce `git fetch && git rebase origin/main` ve `npm test` çalıştırın.
-6. Bu bölüm görev dallarında değiştirilmez, kutucuk işaretlenmez. Bir görev, PR'ı merge edilince biter.
-7. Yalnızca Egemen, yalnızca `main` dalından deploy eder.
-
-### Kod dışı hazırlık (hemen)
-
-- **Egemen:** Firebase'de e-posta/şifre ve Google girişini açar, `group6.gdgoncampusyu.com` adresini yetkili alan adlarına ekler. Bir öğretmen, beş jüri öğrencisi ve bir sunum öğrencisi hesabı açıp UID'lerini not eder.
-- **Ceren:** Faturalandırması açık projeden Gemini anahtarını alır, dakikalık istek sınırına bakar ve anahtarı Egemen'e özelden iletir.
-- **Umut:** `web/.env` değerlerini Egemen'den alır.
-
-### Egemen
-
-**E1 - Backend iskeleti** · önkoşul: yok
-- Dosyalar: kökteki paket dosyaları, `src/config.js`, `src/app.js`, `src/index.js`, `src/db/`, `src/middleware/`, `src/routes/*.js` (boş router'lar), `src/agent/queue.js` (boş)
-- `better-sqlite3`, `@google/genai` ve `zod` paketlerini kurar. `schema.sql` dosyasını sözleşmeden alır, bağlantıda `foreign_keys` ayarını açar.
-- `me`, `classes`, `capsules`, `demo`, `analyses`, `review` ve `summary` router'larını bağlar. `async` hata sarmalayıcısını, rol kontrolünü, istek sınırını ve ortak hata biçimini yazar.
-- Kuyruk arayüzünü sabitler: `createQueue({ db, llm })` → `{ enqueue(analysisId), resume() }`.
-- **Bitti:** `/health` yanıtında `db` ve `llm` var, boş uçlar `501` dönüyor, sunucu kuruldu ve iskelet canlıda açılıyor.
-
-**E2 - Öğrenci API'si ve örnek veri** · önkoşul: E1
-- Dosyalar: `src/routes/me.js`, `classes.js`, `capsules.js`, `src/domain/capsuleState.js`, `src/db/seed.js`, kendi testleri
-- `GET` ve `PATCH /api/me`, sınıfa katılma, kapsül listesi ve ayrıntısı, yanıt gönderme. İkinci yanıtta yanıt ve analiz aynı işlemde yazılır, sonra `enqueue` çağrılır.
-- Seed: sınıf, üç kapsül, altı kurgusal öğrencinin yanıtları ve demo hesapları.
-- **Bitti:** İlk yanıt, ikinci yanıttan önce hiçbir uçtan dönmüyor. Bir öğrencinin bitirmesi diğerinin durumunu değiştirmiyor. İkisinin de testi var.
-
-**E3 - Öğretmen tarafı (API ve ekran)** · önkoşul: E2, U1
-- Dosyalar: `src/routes/capsules.js`, `web/src/pages/TeacherHome.jsx`, `TeacherCapsule.jsx`, `CapsuleForm.jsx`
-- Kapsül oluşturma, taslak düzenleme, yayınlama ve öğrenci listesi uçları. Sayaçlı öğretmen paneli, kapsül formu ve öğrenci listesi ekranı. Ekranlar Umut'un `components/ui/` bileşenleriyle kurulur.
-- **Bitti:** Öğretmen formdan kapsül yayınlıyor, öğrenci onu görüyor. Başka öğretmenin kapsülü `403` dönüyor.
-
-**E4 - Demo modu ve canlı yayın** · önkoşul: E3, C3
-- Dosyalar: `src/routes/demo.js`, `deploy/`
-- "Açılış gününe git" ve "Baştan başla" uçları, sunucudaki `.env`, canlı seed.
-- **Bitti:** Canlı adreste bir jüri hesabı akışı bitirip baştan başlayabiliyor.
-
-### Umut
-
-**U1 - Tasarım sistemi ve sayfa iskeleti** · önkoşul: yok
-- Dosyalar: `web/` içindeki paket dosyaları, `App.jsx`, `index.css`, `api.js`, `components/ui/`, `components/Layout.jsx`, boş `pages/` ve `components/teacher/` dosyaları
-- `react-router` ve `recharts` paketlerini kurar, [ekran yollarını](mimari.md#5-ekranlar) ve role göre yönlendirmeyi bağlar.
-- Renk, yazı tipi ve boşluk kararları. Düğme, kart, form alanı, durum etiketi, uyarı, onay penceresi, yükleniyor ve boş durum bileşenleri.
-- **Bitti:** Bütün yollar açılıyor. Egemen ve Ceren hazır bileşenlerle ekran kurabiliyor. Bu PR'ı erken açın, E3 ve C3 buna dayanıyor.
-
-**U2 - Giriş ve öğrenci ekranları** · önkoşul: U1. E2 bitene kadar [örnek yanıtlarla](veritabani-ve-api.md#örnek-yanıtlar) çalışır.
-- Dosyalar: `pages/Login.jsx` (`web/src/Login.jsx` buraya taşınır), `pages/StudentHome.jsx`, `pages/StudentCapsule.jsx`, `components/student/`, `web/.env.example`
-- Ad alanlı kayıt, demo giriş düğmeleri, kapsül kartları, sınıf koduyla katılma, yanıt formu ve eminlik kaydırıcısı, geri sayım, "Açılış gününe git" ve "Baştan başla" düğmeleri.
-- **Bitti:** Yedi öğrenci durumunun her birinin ekranı var, yanıt göndermeden önce onay isteniyor, örnek veri kaldırıldı.
-
-**U3 - Gelişim raporu** · önkoşul: U2. C3 bitene kadar örnek yanıtla çalışır.
-- Dosyalar: `pages/Report.jsx`, `components/report/`
-- Canlı agent adımları (1,5 saniyede bir sorgu), yan yana iki yanıt ve vurgulanan alıntılar, ilk yanıt gri ve ikinci yanıt yeşil ölçüt grafiği, kavram etiketleri, süren yanlış kartı, "Bu rapor nasıl hazırlandı?" bölümü.
-- Öğretmen için sayfaya Ceren'in `<TeacherReportPanel report onChange />` bileşenini yerleştirir.
-- **Bitti:** Analiz sürerken, bittiğinde, hata verdiğinde ve puan incelemedeyken ekran doğru görünüyor.
-
-**U4 - Telefon görünümü ve son rötuş** · önkoşul: U3, E3
-- Dosyalar: kendi dosyaları. Egemen ve Ceren'in ekranlarına yalnızca onlar PR'larını merge ettikten sonra ve haber vererek dokunur.
-- 360 piksel genişlik, klavyeyle kullanım, renk kontrastı, öğretmen ekranlarında görsel tutarlılık, sunum için ekran görüntüleri.
-- **Bitti:** Öğrenci akışı gerçek bir telefonda denendi.
-
-### Ceren
-
-**C1 - Gemini denemesi ve puanlama kuralları** · önkoşul: yok
-- Dosyalar: `src/agent/gemini.js`, `src/agent/prompts.js`, `src/domain/scoring.js`, `src/domain/quotes.js`, kendi testleri
-- E1 merge olana kadar paketleri `npm install --no-save @google/genai zod` ile kurar, böylece paket dosyaları değişmez.
-- Gerçek anahtarla bir araç çağırma ve bir şemalı yanıt dener. Model adı veya API beklendiği gibi çalışmazsa hemen gruba yazar.
-- Puan birleştirme, sonuç, kavram değişimi ve alıntı doğrulama fonksiyonları.
-- **Bitti:** Gerçek istek yanıt verdi. Yanıtta geçmeyen alıntının reddedildiğini gösteren test geçiyor.
-
-**C2 - Agent döngüsü** · önkoşul: E1, C1
-- Dosyalar: `src/agent/run.js`, `tools.js`, `queue.js`, kendi testleri
-- On bir araç, adım kaydı, süre ve tur sınırı, aynı anda en fazla iki analiz, yarım kalanları yeniden başlatma.
-- **Bitti:** Sahte modelle testler geçiyor, gerçek modelle bir analiz `completed` oluyor. İki yanıt doğrulanmadan `save_analysis` kabul edilmiyor.
-
-**C3 - Analiz ve öğretmen onayı (API ve ekran)** · önkoşul: C2, U1
-- Dosyalar: `src/routes/analyses.js`, `review.js`, `summary.js`, `src/domain/reportView.js`, `web/src/components/teacher/` (`ReviewList.jsx`, `TeacherReportPanel.jsx`, `ClassSummary.jsx`)
-- Önce `GET /api/analyses/:id` merge edilir, çünkü U3 bunu bekler. Ardından yeniden deneme, puan onayı, öneri kararı ve sınıf özeti uçları.
-- Gerekçe ve puan düzeltme paneli, inceleme listesi ve sınıf özeti bileşenleri. `<ReviewList />` Egemen'in `TeacherHome`, `<ClassSummary capsuleId />` ise `TeacherCapsule` sayfasında görünür.
-- **Bitti:** Düşük güvenli puan onaylanana kadar öğrenciye dönmüyor. Başkasının raporu `403` dönüyor. İkisinin de testi var.
-
-**C4 - Gerçek örnek analizler ve README** · önkoşul: C3, E2
-- Dosyalar: `src/agent/analyzeSeed.js`, `README.md`
-- Kurgusal öğrencileri sırayla gerçek agent'la analiz eder. Egemen'in seed betiği bunu `--analyze` seçeneğiyle çağırır.
-- README'deki durum tablosunu, jüri hesaplarını ve bilinen kısıtları günceller.
-- **Bitti:** Altı raporun en az ikisi farklı adımlardan geçmiş, README canlı uygulamayla uyuşuyor.
-
-### 18.30'dan sonra
-
-- **Egemen:** Canlı adres, [teslim listesi](#teslimden-önce), reponun public yapılması, teslim formu
-- **Umut:** Sunum bilgisayarında ve telefonda görünüm, yedek ekran görüntüleri
-- **Ceren:** Agent sorularına hazırlık, README'nin son okuması
-- **Hep birlikte:** Demoyu en az bir kez süre tutarak baştan sona deneyin.
-
-Geride kalırsak özellikler [mimarideki sıraya göre](mimari.md#9-iş-bölümü-ve-yapım-sırası) çıkarılır. Zaman artarsa sıra şöyle: eminlik karşılaştırması (Umut), sınıf oluşturma (Egemen), bilgi ağı (Ceren).
+Her görev ayrı bir dosyada: **[görev listesi](gorevler/README.md)**. Egemen, Umut ve Ceren kendi adının altındaki görevleri sırayla yapar.

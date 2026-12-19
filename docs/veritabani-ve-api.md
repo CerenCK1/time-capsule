@@ -238,6 +238,107 @@ LIMIT 3;
 
 Arayüz, API hazır olmadan bu örneklerle geliştirilebilir.
 
+`GET /api/me` ve `PATCH /api/me`. `demo`, sunucuda demo modunun açık olup olmadığıdır:
+
+```json
+{ "id": 7, "name": "Deniz Ak", "email": "deniz@example.com", "role": "student", "demo": true }
+```
+
+`GET /api/classes`, öğretmen. Öğrenciye `joinCode` ve `studentCount` dönmez. `POST /api/classes/join` aynı biçimde tek sınıf döner:
+
+```json
+[
+  { "id": 1, "name": "9-A", "subject": "Coğrafya", "level": "9. sınıf", "term": "2026-2027 Güz", "joinCode": "IKLIM9", "studentCount": 8 }
+]
+```
+
+`GET /api/capsules/1`, öğrenci. `responses`, ikinci yanıt kaydedilene kadar boştur:
+
+```json
+{
+  "id": 1,
+  "title": "İklim Değişikliği",
+  "className": "9-A",
+  "subject": "Coğrafya",
+  "question": "Küresel ısınma neden oluşur?",
+  "state": "ready",
+  "opensAt": "2026-12-18T21:00:00.000Z",
+  "firstSubmittedAt": "2026-09-19T08:10:00.000Z",
+  "responses": [],
+  "analysisId": null
+}
+```
+
+`GET /api/capsules/1`, öğretmen. `POST /api/capsules`, `PATCH /api/capsules/:id` ve `publish` de bunu döner:
+
+```json
+{
+  "id": 1,
+  "classId": 1,
+  "title": "İklim Değişikliği",
+  "className": "9-A",
+  "subject": "Coğrafya",
+  "question": "Küresel ısınma neden oluşur?",
+  "outcome": "Sera etkisini neden-sonuç ilişkisiyle açıklayabilme",
+  "keyConcepts": ["karbondioksit", "atmosfer", "sera gazı"],
+  "status": "published",
+  "opensOn": "2026-12-19",
+  "opensAt": "2026-12-18T21:00:00.000Z",
+  "counts": { "students": 8, "first": 7, "second": 6, "completed": 6, "needsReview": 2 }
+}
+```
+
+`POST /api/capsules/1/responses`, `201`. İlk yanıtta `state` `locked`, `analysisId` `null` olur:
+
+```json
+{ "round": 2, "state": "analyzing", "analysisId": 12 }
+```
+
+`GET /api/capsules/1/students`, öğretmen. Analiz bitmediyse `result` `null` olur:
+
+```json
+[
+  {
+    "student": { "id": 9, "name": "Elif Aydın" },
+    "state": "completed",
+    "responses": [
+      { "round": 1, "text": "Hava çok kirlendiği için dünya ısınıyor.", "confidence": 60, "submittedAt": "2026-09-19T08:10:00.000Z" }
+    ],
+    "analysisId": 12,
+    "result": "gelisti",
+    "needsReview": 0
+  }
+]
+```
+
+`GET /api/reviews`, öğretmen. Konu dışı yanıtta `aiValue` ve `quote` `null` olur:
+
+```json
+[
+  {
+    "scoreId": 41,
+    "analysisId": 12,
+    "capsule": { "id": 1, "title": "İklim Değişikliği" },
+    "student": { "id": 9, "name": "Elif Aydın" },
+    "round": 2,
+    "criterion": "terim_kullanimi",
+    "aiValue": 60,
+    "rationale": "Sera gazı terimi geçiyor ama ne yaptığı açık değil.",
+    "quote": "Karbondioksit bir sera gazı olduğu için"
+  }
+]
+```
+
+Diğer uçların kısa yanıtları:
+
+| Uç | Yanıt |
+|---|---|
+| `PATCH /api/scores/:id` | `{ "scoreId": 41, "teacherValue": 75, "note": "Açıklaması yeterli.", "reviewedAt": "2026-12-19T15:20:00.000Z" }` |
+| `PATCH /api/suggestions/:id` | `{ "id": 4, "status": "kabul" }` |
+| `POST /api/analyses/:id/retry` | `202`, `{ "analysisId": 12, "status": "queued" }` |
+| `POST /api/demo/open` | `{ "state": "ready" }` |
+| `POST /api/demo/reset` | `{ "ok": true }` |
+
 `GET /api/capsules`, öğrenci:
 
 ```json
@@ -311,6 +412,8 @@ Arayüz, API hazır olmadan bu örneklerle geliştirilebilir.
   "feedback": "Isınmayı artık atmosferde tutulan ısıyla açıklıyorsun. Bir sonraki adımda karbondioksit dışındaki sera gazlarını da düşünebilirsin."
 }
 ```
+
+Puanın `state` değeri `visible` (görünür), `in_review` (öğretmen inceliyor) veya `unscored` (öğretmen baktı, puan verilmedi) olur. `status` bitmemişken `result`, `proficiency` ve `feedback` `null`, `scores` ve `concepts` boş dizi döner.
 
 Öğretmen aynı uçtan şu alanları da alır:
 
