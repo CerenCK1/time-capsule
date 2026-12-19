@@ -1,16 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp } from '../src/app.js';
+import { makeApp } from './helpers.js';
 
-test('GET /health returns ok', async () => {
-  const server = createApp().listen(0);
-  const { port } = server.address();
-  try {
-    const res = await fetch(`http://127.0.0.1:${port}/health`);
-    assert.equal(res.status, 200);
-    const body = await res.json();
-    assert.equal(body.status, 'ok');
-  } finally {
-    server.close();
-  }
+test('GET /health reports the database and the missing model', async () => {
+  const { request } = await makeApp();
+  const { status, body } = await request('/health');
+  assert.equal(status, 200);
+  assert.equal(body.status, 'ok');
+  assert.equal(body.db, true);
+  assert.equal(body.llm, false);
+});
+
+test('GET /health reports a closed database', async () => {
+  const { request, db } = await makeApp();
+  db.close();
+  const { body } = await request('/health');
+  assert.equal(body.db, false);
 });
