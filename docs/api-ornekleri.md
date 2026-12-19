@@ -387,11 +387,363 @@ Authorization: Bearer <token>
 }
 ```
 
+## Kapsüller: öğretmen
+
+`counts`: sınıftaki öğrenci, ilk yanıt, ikinci yanıt, biten rapor ve onay bekleyen puan sayısı.
+
+### `GET /api/capsules` (öğretmen)
+
+**Kim:** Öğretmen. Taslaklar dahil kendi kapsülleri, açılış tarihine göre sıralı.
+
+**İstek**
+
+```http
+GET /api/capsules
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+[
+  {
+    "id": 1,
+    "title": "İklim Değişikliği",
+    "className": "9-A",
+    "subject": "Coğrafya",
+    "status": "published",
+    "opensAt": "2026-12-18T21:00:00.000Z",
+    "counts": {
+      "students": 7,
+      "first": 7,
+      "second": 7,
+      "completed": 1,
+      "needsReview": 1
+    }
+  },
+  {
+    "id": 2,
+    "title": "Depremler",
+    "className": "9-A",
+    "subject": "Coğrafya",
+    "status": "published",
+    "opensAt": "2027-01-14T21:00:00.000Z",
+    "counts": {
+      "students": 7,
+      "first": 1,
+      "second": 0,
+      "completed": 0,
+      "needsReview": 0
+    }
+  },
+  {
+    "id": 3,
+    "title": "Fotosentez",
+    "className": "9-A",
+    "subject": "Coğrafya",
+    "status": "published",
+    "opensAt": "2027-03-18T21:00:00.000Z",
+    "counts": {
+      "students": 7,
+      "first": 1,
+      "second": 0,
+      "completed": 0,
+      "needsReview": 0
+    }
+  }
+]
+```
+
+### `GET /api/capsules/:id` (öğretmen)
+
+**Kim:** Kapsülün öğretmeni.
+
+**İstek**
+
+```http
+GET /api/capsules/1
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "id": 1,
+  "title": "İklim Değişikliği",
+  "className": "9-A",
+  "subject": "Coğrafya",
+  "status": "published",
+  "opensAt": "2026-12-18T21:00:00.000Z",
+  "counts": {
+    "students": 7,
+    "first": 7,
+    "second": 7,
+    "completed": 1,
+    "needsReview": 1
+  },
+  "classId": 1,
+  "question": "Küresel ısınma neden oluşur?",
+  "outcome": "Sera etkisini neden-sonuç ilişkisiyle açıklayabilme",
+  "keyConcepts": [
+    "karbondioksit",
+    "atmosfer",
+    "sera gazı"
+  ],
+  "opensOn": "2026-12-19"
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Kapsül yok | `404` | `not_found` | Kapsül bulunamadı. |
+
+### `POST /api/capsules`
+
+**Kim:** Öğretmen. Taslak oluşturur. `title` en fazla 120, `question` 1000, `outcome` 500 karakter. `keyConcepts` en fazla 10 kavram, her biri en fazla 60 karakter. `opensOn` Türkiye saatiyle açılış günüdür.
+
+**İstek**
+
+```http
+POST /api/capsules
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "classId": 1,
+  "title": "Su Döngüsü",
+  "question": "Yağmur nasıl oluşur?",
+  "outcome": "Su döngüsünün aşamalarını açıklayabilme",
+  "keyConcepts": [
+    "buharlaşma",
+    "yoğuşma"
+  ],
+  "opensOn": "2027-02-10"
+}
+```
+
+**Yanıt** `201`
+
+```json
+{
+  "id": 4,
+  "title": "Su Döngüsü",
+  "className": "9-A",
+  "subject": "Coğrafya",
+  "status": "draft",
+  "opensAt": "2027-02-09T21:00:00.000Z",
+  "counts": {
+    "students": 7,
+    "first": 0,
+    "second": 0,
+    "completed": 0,
+    "needsReview": 0
+  },
+  "classId": 1,
+  "question": "Yağmur nasıl oluşur?",
+  "outcome": "Su döngüsünün aşamalarını açıklayabilme",
+  "keyConcepts": [
+    "buharlaşma",
+    "yoğuşma"
+  ],
+  "opensOn": "2027-02-10"
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Eksik veya hatalı alan | `400` | `invalid_input` | Başlık 1 ile 120 karakter arasında olmalı. |
+| Geçersiz tarih | `400` | `invalid_input` | Geçerli bir açılış tarihi girin. |
+| Sınıf yok | `404` | `not_found` | Sınıf bulunamadı. |
+| Öğrenci denedi | `403` | `forbidden` | Bu işlem için yetkiniz yok. |
+
+### `PATCH /api/capsules/:id`
+
+**Kim:** Kapsülün öğretmeni. Yalnızca taslak değişir. Gönderilmeyen alanlar olduğu gibi kalır.
+
+**İstek**
+
+```http
+PATCH /api/capsules/4
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "title": "Su Döngüsü ve Yağış",
+  "opensOn": "2027-02-12"
+}
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "id": 4,
+  "title": "Su Döngüsü ve Yağış",
+  "className": "9-A",
+  "subject": "Coğrafya",
+  "status": "draft",
+  "opensAt": "2027-02-11T21:00:00.000Z",
+  "counts": {
+    "students": 7,
+    "first": 0,
+    "second": 0,
+    "completed": 0,
+    "needsReview": 0
+  },
+  "classId": 1,
+  "question": "Yağmur nasıl oluşur?",
+  "outcome": "Su döngüsünün aşamalarını açıklayabilme",
+  "keyConcepts": [
+    "buharlaşma",
+    "yoğuşma"
+  ],
+  "opensOn": "2027-02-12"
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Kapsül yayınlanmış | `409` | `not_draft` | Yayınlanmış kapsül değiştirilemez. |
+
+### `POST /api/capsules/:id/publish`
+
+**Kim:** Kapsülün öğretmeni. İstek gövdesi yoktur. Yayınlandıktan sonra kapsül değiştirilemez ve öğrenciler görür.
+
+**İstek**
+
+```http
+POST /api/capsules/4/publish
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "id": 4,
+  "title": "Su Döngüsü ve Yağış",
+  "className": "9-A",
+  "subject": "Coğrafya",
+  "status": "published",
+  "opensAt": "2027-02-11T21:00:00.000Z",
+  "counts": {
+    "students": 7,
+    "first": 0,
+    "second": 0,
+    "completed": 0,
+    "needsReview": 0
+  },
+  "classId": 1,
+  "question": "Yağmur nasıl oluşur?",
+  "outcome": "Su döngüsünün aşamalarını açıklayabilme",
+  "keyConcepts": [
+    "buharlaşma",
+    "yoğuşma"
+  ],
+  "opensOn": "2027-02-12"
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Açılış günü geçmiş | `400` | `invalid_input` | Açılış tarihi bugünden sonra olmalı. |
+| Zaten yayınlanmış | `409` | `not_draft` | Yayınlanmış kapsül değiştirilemez. |
+
+### `GET /api/capsules/:id/students`
+
+**Kim:** Kapsülün öğretmeni. Öğrenciler ada göre sıralıdır, örnekte üçü gösteriliyor. Analiz bitmediyse `result` `null` olur. `needsReview`, o öğrencinin onay bekleyen puan sayısıdır.
+
+**İstek**
+
+```http
+GET /api/capsules/1/students
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+[
+  {
+    "student": {
+      "id": 6,
+      "name": "Can Demir"
+    },
+    "state": "analyzing",
+    "responses": [
+      {
+        "round": 1,
+        "text": "Bilmiyorum.",
+        "confidence": 0,
+        "submittedAt": "2026-09-19T08:10:00.000Z"
+      },
+      {
+        "round": 2,
+        "text": "Arabalardan ve fabrikalardan çıkan karbondioksit atmosferde birikiyor ve ısının uzaya kaçmasını engelliyor.",
+        "confidence": 70,
+        "submittedAt": "2026-12-19T07:30:00.000Z"
+      }
+    ],
+    "analysisId": null,
+    "result": null,
+    "needsReview": 0
+  },
+  {
+    "student": {
+      "id": 2,
+      "name": "Deniz Ak"
+    },
+    "state": "analyzing",
+    "responses": [
+      {
+        "round": 1,
+        "text": "Ozon tabakası delindiği için dünya ısınıyor.",
+        "confidence": 70,
+        "submittedAt": "2026-09-19T08:10:00.000Z"
+      },
+      {
+        "round": 2,
+        "text": "Fosil yakıtlar atmosferdeki karbondioksiti artırır. Bu gaz ısıyı tuttuğu için dünya ısınır.",
+        "confidence": 80,
+        "submittedAt": "2026-12-19T13:00:00.000Z"
+      }
+    ],
+    "analysisId": 1,
+    "result": null,
+    "needsReview": 0
+  },
+  {
+    "student": {
+      "id": 3,
+      "name": "Elif Aydın"
+    },
+    "state": "completed",
+    "responses": [
+      {
+        "round": 1,
+        "text": "Hava çok kirlendiği için dünya ısınıyor.",
+        "confidence": 60,
+        "submittedAt": "2026-09-19T08:10:00.000Z"
+      },
+      {
+        "round": 2,
+        "text": "Fosil yakıtlar yanınca atmosfere karbondioksit salınır. Karbondioksit bir sera gazı olduğu için yerden yayılan ısıyı tutar ve dünya ısınır.",
+        "confidence": 85,
+        "submittedAt": "2026-12-19T07:30:00.000Z"
+      }
+    ],
+    "analysisId": 2,
+    "result": "gelisti",
+    "needsReview": 1
+  }
+]
+```
+
 ## Henüz yok
 
 | Uç | Görev |
 |---|---|
-| `GET /api/capsules`, `GET /api/capsules/:id` (öğretmen), `POST /api/capsules`, `PATCH /api/capsules/:id`, `POST /api/capsules/:id/publish`, `GET /api/capsules/:id/students` | E8 |
 | `GET /api/analyses/:id`, `POST /api/analyses/:id/retry` | C6 |
 | `GET /api/reviews`, `PATCH /api/scores/:id`, `PATCH /api/suggestions/:id`, `GET /api/capsules/:id/summary` | C7 |
 | `POST /api/demo/open`, `POST /api/demo/reset` | E10 |
