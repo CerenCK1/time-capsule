@@ -55,7 +55,7 @@ export default function Report() {
     <div className="mx-auto max-w-5xl space-y-8">
       <div>
         <BackLink />
-        <header className="mt-4">
+        <header className="mt-1">
           <p className="text-sm font-semibold text-ink-faint">
             Gelişim raporu
             {report.student && <span className="text-ink-soft"> · {report.student.name}</span>}
@@ -103,7 +103,7 @@ export default function Report() {
 
 function BackLink() {
   return (
-    <Link to="/" className="inline-flex items-center gap-1.5 rounded-control text-sm font-semibold text-ink-soft hover:text-ink">
+    <Link to="/" className="-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-ink-soft hover:text-ink">
       <ArrowLeft className="size-4" aria-hidden="true" />
       Ana sayfa
     </Link>

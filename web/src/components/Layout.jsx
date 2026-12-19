@@ -15,7 +15,7 @@ export default function Layout() {
     <div className="min-h-screen bg-mesh">
       <header className="sticky top-0 z-20 border-b border-line/80 bg-paper/70 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
-          <Link to="/" className="rounded-control" aria-label="Ana sayfa">
+          <Link to="/" className="inline-flex min-h-11 items-center rounded-control" aria-label="Ana sayfa">
             <Logo />
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">

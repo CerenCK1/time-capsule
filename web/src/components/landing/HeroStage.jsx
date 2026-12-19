@@ -63,7 +63,7 @@ export default function HeroStage({ className }) {
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1.3, type: 'spring', stiffness: 260, damping: 18 }}
-        className="absolute top-[52%] left-[2%] rounded-full bg-coral-500 px-3 py-1.5 text-xs font-bold text-white shadow-[0_8px_24px_-6px_rgb(255_106_69/0.7)] sm:text-sm"
+        className="absolute top-[1%] right-[2%] rounded-full sm:top-[52%] sm:right-auto sm:left-[2%] bg-coral-500 px-3 py-1.5 text-xs font-bold text-white shadow-[0_8px_24px_-6px_rgb(255_106_69/0.7)] sm:text-sm"
       >
         Neden-sonuç 25 → 90
       </motion.div>

@@ -25,7 +25,7 @@ export default function Login() {
 
         <header className="mx-auto flex max-w-6xl items-center justify-between px-4 pt-5 sm:px-6">
           <Logo tone="light" />
-          <a href="#nasil-calisir" className="rounded-control px-3 py-2 text-sm font-semibold text-white/70 hover:text-white">
+          <a href="#nasil-calisir" className="inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-white/70 hover:text-white">
             Nasıl çalışır?
           </a>
         </header>
@@ -39,18 +39,21 @@ export default function Login() {
               Aynı soruyu aylar arayla iki kez yanıtla. Kapsül açıldığında yapay zekâ iki yanıtını, kendi cümlelerinden alıntılarla
               karşılaştırır.
             </motion.p>
-            <HeroStage className="mt-4 lg:mt-2" />
+            <HeroStage className="mt-2 hidden lg:block" />
           </div>
 
           <motion.div {...rise(0.4)} className="min-w-0 lg:sticky lg:top-8">
             <AuthCard className="text-ink" />
           </motion.div>
+
+          {/* On phones the sign-in card comes first, the capsule scene follows it. */}
+          <HeroStage className="-mt-2 lg:hidden" />
         </div>
 
         <a
           href="#nasil-calisir"
           aria-label="Nasıl çalıştığını gör"
-          className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 animate-float rounded-full p-2 text-white/50 hover:text-white lg:block"
+          className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 animate-float rounded-full p-3 text-white/50 hover:text-white lg:block"
         >
           <ArrowDown className="size-5" aria-hidden="true" />
         </a>
