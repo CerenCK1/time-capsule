@@ -8,14 +8,14 @@ const CHIPS = [
     when: 'Eylül · ilk yanıt',
     text: '“Depremler yerin altındaki hareketlerden olur.”',
     tone: 'first',
-    pos: 'left-0 top-[8%] -rotate-3',
+    pos: 'left-0 top-0 -rotate-2 sm:top-[8%] sm:-rotate-3',
     delay: 0.6,
   },
   {
     when: 'Aralık · ikinci yanıt',
     text: '“Fay hatlarında biriken gerilim aniden açığa çıkar.”',
     tone: 'second',
-    pos: 'right-0 bottom-[12%] rotate-2',
+    pos: 'right-0 bottom-0 rotate-2 sm:bottom-[12%]',
     delay: 0.9,
   },
 ]
@@ -24,12 +24,12 @@ export default function HeroStage({ className }) {
   const still = useReducedMotion()
 
   return (
-    <div className={cx('relative mx-auto aspect-square w-full max-w-[520px]', className)}>
+    <div className={cx('relative mx-auto aspect-[4/5] w-full sm:aspect-square max-w-[520px]', className)}>
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
-        className="absolute inset-[6%]"
+        className="absolute inset-x-0 inset-y-[10%] sm:inset-[6%]"
       >
         <CapsuleScene className="size-full" />
       </motion.div>
@@ -40,7 +40,7 @@ export default function HeroStage({ className }) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: c.delay, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-          className={cx('absolute w-[62%] max-w-[270px]', c.pos)}
+          className={cx('absolute w-[72%] max-w-[270px] sm:w-[62%]', c.pos)}
         >
           <motion.div
             animate={still ? undefined : { y: [0, i ? 8 : -8, 0] }}
@@ -63,7 +63,7 @@ export default function HeroStage({ className }) {
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1.3, type: 'spring', stiffness: 260, damping: 18 }}
-        className="absolute top-[1%] right-[2%] rounded-full sm:top-[52%] sm:right-auto sm:left-[2%] bg-coral-500 px-3 py-1.5 text-xs font-bold text-white shadow-[0_8px_24px_-6px_rgb(255_106_69/0.7)] sm:text-sm"
+        className="absolute bottom-[21%] left-0 rounded-full sm:top-[52%] sm:bottom-auto sm:left-[2%] bg-coral-500 px-3 py-1.5 text-xs font-bold text-white shadow-[0_8px_24px_-6px_rgb(255_106_69/0.7)] sm:text-sm"
       >
         Neden-sonuç 25 → 90
       </motion.div>

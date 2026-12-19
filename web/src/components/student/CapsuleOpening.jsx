@@ -58,7 +58,7 @@ export default function CapsuleOpening({ title, onDone }) {
 
           <motion.svg
             viewBox="0 0 220 110"
-            className="relative w-64 overflow-visible drop-shadow-[0_20px_40px_rgb(0_0_0/0.5)]"
+            className="relative w-[min(16rem,60vw)] overflow-visible drop-shadow-[0_20px_40px_rgb(0_0_0/0.5)]"
             initial={{ scale: 0.6, opacity: 0, rotate: -14 }}
             animate={{ scale: 1, opacity: 1, rotate: [-14, -8, -20, -10, -16, -14] }}
             transition={{
