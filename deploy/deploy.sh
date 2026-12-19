@@ -6,6 +6,10 @@ cd "$(dirname "$0")"
 source ./.env
 cd ..
 
+# Build the React app locally; Express serves web/dist on the server.
+npm --prefix web ci
+npm --prefix web run build
+
 rsync -az --delete \
   --exclude node_modules --exclude .git --exclude .env --exclude deploy/.env \
   ./ "$SSH_TARGET:$APP_DIR/"

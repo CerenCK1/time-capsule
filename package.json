@@ -4,13 +4,18 @@
   "private": true,
   "type": "module",
   "main": "src/index.js",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm --prefix web run build"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "firebase-admin": "^14.7.0"
   }
 }

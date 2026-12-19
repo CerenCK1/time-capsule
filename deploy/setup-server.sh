@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 source ./.env
 
-ssh "$SSH_TARGET" DOMAIN="$DOMAIN" APP_DIR="$APP_DIR" APP_PORT="$APP_PORT" 'bash -s' <<'REMOTE'
+ssh "$SSH_TARGET" DOMAIN="$DOMAIN" APP_DIR="$APP_DIR" APP_PORT="$APP_PORT" FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" 'bash -s' <<'REMOTE'
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
@@ -27,6 +27,7 @@ ExecStart=/usr/bin/node src/index.js
 Environment=NODE_ENV=production
 Environment=PORT=$APP_PORT
 Environment=HOST=127.0.0.1
+Environment=FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID
 Restart=always
 
 [Install]

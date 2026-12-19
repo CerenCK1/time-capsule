@@ -144,27 +144,27 @@ Aynı kavram için bir hafta, bir ay ve dönem sonunda farklı sorular sorulabil
 - **Arayüz:** React, Vite ve Tailwind CSS
 - **Grafikler:** Recharts
 - **Kavram ağı:** React Flow
-- **Backend:** .NET Web API, Entity Framework Core
+- **Backend:** Node.js, Express
 - **Veritabanı:** SQLite (takımın sunucusunda)
-- **Kimlik doğrulama:** Firebase Authentication
+- **Kimlik doğrulama:** Firebase Authentication (e-posta/şifre ve Google ile giriş)
 - **Yapay zekâ:** Sunucu, analiz için hackathon sponsorunun sağladığı API anahtarıyla tool-calling destekleyen bir dil modelini çağırır.
 
 ### Firebase kullanımı
 
-Firebase'i organizasyonun kurallarına uyduğu her yerde kullanıyoruz. Katılımcı rehberi iki şey istiyor: uygulama **veritabanı dahil** takıma verilen sunucuda çalışmalı ve canlı link `http://group6.gdgoncampusyu.com` olmalı. Buna göre:
+Firebase'i **yalnızca kimlik doğrulama** için kullanıyoruz. Katılımcı rehberi iki şey istiyor: uygulama **veritabanı dahil** takıma verilen sunucuda çalışmalı ve canlı link `http://group6.gdgoncampusyu.com` olmalı. Buna göre:
 
 | Firebase servisi | Kullanım | Neden? |
 |---|---|---|
 | Authentication | ✅ Kullanılıyor | Kullanıcı girişi ve kimlik doğrulama. Veritabanı sayılmaz, kurala uyar. |
 | Firestore | ❌ Kullanılmıyor | Veritabanının takımın sunucusunda çalışması gerekiyor. Veri sunucudaki SQLite'ta tutulur. |
-| Hosting | ❌ Kullanılmıyor | Canlı link takımın alan adında olmalı. Arayüz aynı sunucudan nginx ile yayınlanır. |
-| Storage | ➖ Şimdilik yok | Kapsamda dosya yükleme yok. İhtiyaç olursa organizasyona danışılarak eklenir. |
-
-> Organizasyon Firestore veya Hosting kullanımına onay verirse bu tablo güncellenir.
+| Hosting | ❌ Kullanılmıyor | Canlı link takımın alan adında olmalı. Arayüz aynı sunucudan yayınlanır. |
+| Storage | ❌ Kullanılmıyor | Kapsamda dosya yükleme yok. |
+| Analytics | ❌ Kullanılmıyor | Öğrenci verisi gizliliği. Kullanım verisi Google'a gönderilmez, çerez izni de gerekmez. |
 
 ### Giriş ve katılım
 
-- Öğretmen ve öğrenci Firebase Authentication ile e-posta ve şifre kullanarak giriş yapar.
+- Öğretmen ve öğrenci Firebase Authentication ile e-posta/şifre veya Google hesabıyla giriş yapar.
+- Kayıt ekranından açılan her hesap öğrenci olur. Öğretmen rolü yalnızca sunucu tarafında, seed verisiyle verilir. Böylece kimse kendini öğretmen olarak kaydedemez.
 - Öğretmen sınıf oluşturduğunda sistem bir sınıf kodu üretir. Öğrenci bu kodu girerek sınıfa katılır.
 - Kullanıcının rolü (öğretmen veya öğrenci) Firebase'de değil, backend'deki `Users` tablosunda tutulur. Kullanıcı bu tabloya Firebase UID'siyle bağlanır.
 - Jüri için hazır bir öğretmen ve bir öğrenci test hesabı README'de ve teslim formunda paylaşılır.
@@ -205,7 +205,7 @@ Firebase'i organizasyonun kurallarına uyduğu her yerde kullanıyoruz. Katılı
 
 Normal bir web uygulaması iki yanıtı saklayıp yan yana gösterebilir. Ancak hangi kavramın yeni olduğuna, hangi açıklamanın derinleştiğine ve hangi yanlışın sürdüğüne karar veremez. Tek bir prompt ise yirmi öğrencinin yanıtlarını tutarlı bir ölçütle puanlayamaz, kendi puanını kontrol edemez ve veritabanındaki sınıf verisinden rapor çıkaramaz. TimeCapsule AI'da agent bu işi adım adım ve araç kullanarak yürütür.
 
-**Akış:** `Arayüz -> .NET API -> Agent -> Araçlar -> SQLite -> Rapor`
+**Akış:** `Arayüz -> Express API -> Agent -> Araçlar -> SQLite -> Rapor`
 
 ### Agent araçları
 
@@ -246,8 +246,9 @@ Puan farkları ve sınıf istatistikleri kodda hesaplanır. LLM yalnızca yoruml
 
 ### Gizli anahtar yönetimi
 
-- LLM API anahtarı ve Firebase servis hesabı bilgileri yalnızca sunucudaki `.env` dosyasında tutulur. `.env` dosyası `.gitignore` içindedir ve repoda yalnızca `.env.example` bulunur.
-- LLM çağrıları sadece backend'den yapılır. Tarayıcıya hiçbir gizli anahtar gönderilmez. Arayüzdeki Firebase web yapılandırması gizli bilgi değildir.
+- LLM API anahtarı yalnızca sunucudaki `.env` dosyasında tutulur. `.env` dosyaları `.gitignore` içindedir ve repoda yalnızca `.env.example` dosyaları bulunur.
+- Token doğrulaması yalnızca Firebase proje kimliğiyle (`FIREBASE_PROJECT_ID`) yapılır. Firebase servis hesabı anahtarı kullanılmaz, bu yüzden sızabilecek bir yönetici anahtarı da yoktur.
+- LLM çağrıları sadece backend'den yapılır. Tarayıcıya hiçbir gizli anahtar gönderilmez. Firebase web yapılandırması tasarım gereği gizli değildir, yine de repoya yazılmaz ve `web/.env` dosyasından okunur.
 - Sunucu şifresi ve erişim bilgileri hiçbir dosyaya yazılmaz.
 
 ### Girdi ve AI güvenliği
@@ -255,7 +256,7 @@ Puan farkları ve sınıf istatistikleri kodda hesaplanır. LLM yalnızca yoruml
 - Tüm istek gövdeleri backend'de doğrulanır: zorunlu alanlar, tarih aralıkları, eminlik değerinin 0–100 arasında olması ve yanıtlar için uzunluk sınırı.
 - Yapay zekâ kullanan uçlarda (`/analyze`, soru önerisi) kullanıcı başına istek sınırı (rate limit) uygulanır.
 - Prompt injection önlemi: öğrenci yanıtı prompt'a talimat olarak değil, ayrılmış bir veri alanı olarak verilir. Model çıktısı şemaya uygun JSON olarak istenir ve kaydedilmeden önce kodda doğrulanır. Şemaya uymayan çıktı reddedilir ve yeniden denenir.
-- Veritabanı sorguları Entity Framework Core ile parametreli çalışır.
+- Veritabanı sorguları parametreli çalışır. Kullanıcı girdisi SQL metnine eklenmez.
 - Ekranda gösterilen tüm kullanıcı metinleri React'in varsayılan kaçışıyla (escape) basılır.
 
 ### Öğrenci verisi gizliliği
@@ -269,6 +270,6 @@ Puan farkları ve sınıf istatistikleri kodda hesaplanır. LLM yalnızca yoruml
 
 - **Sunucu:** Organizasyonun takıma verdiği sunucu (VM). Uygulama ve SQLite veritabanı bu sunucuda çalışır.
 - **Alan adı:** `http://group6.gdgoncampusyu.com`. Rehbere göre HTTP yeterlidir.
-- **Yayın:** nginx arayüzü sunar ve `/api` isteklerini backend'e yönlendirir. Backend systemd servisi olarak çalışır.
+- **Yayın:** nginx tüm istekleri Express'e yönlendirir. Express hem `/api` uçlarını hem de derlenmiş React arayüzünü (`web/dist`) sunar ve systemd servisi olarak çalışır.
 - **Teslim:** Repo 19:00'da public olmalıdır. README, rehberdeki şablona göre doldurulur; mimari akış, kullanılan hazır şablonlar ve jüri test hesapları README'de yer alır.
 - **Code freeze:** 19:00'dan sonra yeni özellik commit'i yapılmaz. 18:30'da yeni özellik eklemeyi bırakıp canlı yayını ve README'yi kontrol ediyoruz.
