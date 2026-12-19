@@ -6,7 +6,11 @@ import { apiFetch } from '../api.js'
 import { useApi } from '../useApi.js'
 import AgentSteps from '../components/report/AgentSteps.jsx'
 import AnswerCompare from '../components/report/AnswerCompare.jsx'
+import ConceptList from '../components/report/ConceptList.jsx'
+import CriteriaChart from '../components/report/CriteriaChart.jsx'
+import HowPrepared from '../components/report/HowPrepared.jsx'
 import ResultHeader from '../components/report/ResultHeader.jsx'
+import TeacherReportPanel from '../components/teacher/TeacherReportPanel.jsx'
 import { Alert, Button, ErrorState, Spinner } from '../components/ui/index.js'
 
 const RUNNING = ['queued', 'running']
@@ -52,7 +56,10 @@ export default function Report() {
       <div>
         <BackLink />
         <header className="mt-4">
-          <p className="text-sm font-semibold text-ink-faint">Gelişim raporu</p>
+          <p className="text-sm font-semibold text-ink-faint">
+            Gelişim raporu
+            {report.student && <span className="text-ink-soft"> · {report.student.name}</span>}
+          </p>
           <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{capsule.title}</h1>
           <p className="mt-2 text-lg text-ink-soft">{capsule.question}</p>
         </header>
@@ -81,7 +88,15 @@ export default function Report() {
 
       <AnswerCompare responses={report.responses} scores={report.scores} concepts={report.concepts} />
 
-      {/* U7: criteria chart, concepts and "Bu rapor nasıl hazırlandı?" go below. */}
+      {status === 'completed' && (
+        <>
+          <CriteriaChart scores={report.scores} />
+          <ConceptList concepts={report.concepts} />
+          <HowPrepared steps={report.steps} />
+        </>
+      )}
+
+      {report.student && <TeacherReportPanel report={report} onChange={reload} />}
     </div>
   )
 }
