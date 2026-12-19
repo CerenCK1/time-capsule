@@ -740,10 +740,69 @@ Authorization: Bearer <token>
 ]
 ```
 
+## Demo
+
+Yalnızca `DEMO_MODE=true` iken vardır, kapalıysa iki uç da `404` döner.
+
+### `POST /api/demo/open`
+
+**Kim:** Öğrenci kendi kilitli kapsülünü, öğretmen kendi sınıfındaki bir öğrencininkini açar. Yalnızca o öğrenci için açılış günü gelmiş sayılır. Öğrenci `studentId` göndermez, öğretmen göndermek zorundadır.
+
+**İstek**
+
+```http
+POST /api/demo/open
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "capsuleId": 2,
+  "studentId": 8
+}
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "state": "ready"
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Kapsül o öğrencide kilitli değil | `409` | `not_locked` | Yalnızca ilk yanıtı verilmiş, kilitli kapsül açılabilir. |
+| Öğrenci başkasını seçti | `403` | `forbidden` | Yalnızca kendi kapsülünü açabilirsin. |
+| Öğretmen öğrenci seçmedi | `400` | `invalid_input` | Bir öğrenci seçin. |
+| Seçilen öğrenci sınıfta değil | `404` | `not_found` | Öğrenci bu sınıfta bulunamadı. |
+
+### `POST /api/demo/reset`
+
+**Kim:** Demo öğrencisinin yanıtlarını ve raporlarını siler, hazır ilk yanıtlarını geri getirir. Öğretmende puan onaylarını, düzeltmeleri ve öneri kararlarını geri alır.
+
+**İstek**
+
+```http
+POST /api/demo/reset
+Authorization: Bearer <token>
+```
+
+**Yanıt** `200`
+
+```json
+{
+  "ok": true
+}
+```
+
+| Hata | HTTP | `code` | `error` |
+|---|---|---|---|
+| Analiz sürüyor: öğrencide kendi analizi, öğretmende sınıfındaki herhangi biri | `409` | `analysis_running` | Analiz sürerken baştan başlanamaz. Bitince tekrar deneyin. |
+| Öğrenci demo hesabı değil | `403` | `forbidden` | Yalnızca demo hesapları baştan başlayabilir. |
+
 ## Henüz yok
 
 | Uç | Görev |
 |---|---|
 | `GET /api/analyses/:id`, `POST /api/analyses/:id/retry` | C6 |
 | `GET /api/reviews`, `PATCH /api/scores/:id`, `PATCH /api/suggestions/:id`, `GET /api/capsules/:id/summary` | C7 |
-| `POST /api/demo/open`, `POST /api/demo/reset` | E10 |
