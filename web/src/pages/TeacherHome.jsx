@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarClock, Plus, RotateCcw, School } from 'lucide-react'
+import { CalendarClock, ClipboardCheck, FileCheck2, Package, Plus, RotateCcw, School } from 'lucide-react'
 import { Link } from 'react-router'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../auth.jsx'
@@ -7,7 +7,7 @@ import { useApi } from '../useApi.js'
 import { usePageTitle } from '../usePageTitle.js'
 import { formatDate } from '../components/student/time.js'
 import ReviewList from '../components/teacher/ReviewList.jsx'
-import { Alert, Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, StateBadge } from '../components/ui/index.js'
+import { Alert, Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, StateBadge, cx } from '../components/ui/index.js'
 
 export default function TeacherHome() {
   const { me } = useAuth()
@@ -30,13 +30,15 @@ export default function TeacherHome() {
   }
 
   const hasClass = classes.data.length > 0
+  const published = capsules.data.filter((c) => c.status === 'published')
+  const drafts = capsules.data.filter((c) => c.status !== 'published')
 
   return (
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-ink-faint">Öğretmen paneli</p>
-          <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Kapsüller</h1>
+          <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Genel bakış</h1>
         </div>
         {hasClass && (
           <div className="flex w-full flex-wrap gap-3 *:flex-1 sm:w-auto sm:*:flex-none">
@@ -59,39 +61,36 @@ export default function TeacherHome() {
         </EmptyState>
       ) : (
         <>
-          <section aria-labelledby="classes">
-            <h2 id="classes" className="sr-only">
-              Sınıflar
-            </h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {classes.data.map((c) => (
-                <li key={c.id}>
-                  <ClassCard item={c} />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Stats classes={classes.data} capsules={capsules.data} />
 
-          <ReviewList key={resets} />
-
-          {capsules.data.length === 0 ? (
-            <EmptyState title="Henüz kapsül yok" action={<NewCapsuleButton />}>
-              İlk kapsülünü oluştur. Yayınladığında öğrencilerin ilk yanıtlarını yazabilir.
-            </EmptyState>
-          ) : (
-            <section aria-labelledby="capsules">
-              <h2 id="capsules" className="sr-only">
-                Kapsül listesi
+          {/* Phones: reviews, capsules, classes. Large screens: capsules left, the other two beside them. */}
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+            <section aria-labelledby="capsules" className="order-2 min-w-0 lg:order-1">
+              <h2 id="capsules" className="mb-4 text-xl font-bold">
+                Kapsüllerin
               </h2>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {capsules.data.map((c) => (
-                  <li key={c.id} className="flex">
-                    <CapsuleCard capsule={c} />
-                  </li>
-                ))}
-              </ul>
+              {capsules.data.length === 0 ? (
+                <EmptyState title="Henüz kapsül yok" action={<NewCapsuleButton />}>
+                  İlk kapsülünü oluştur. Yayınladığında öğrencilerin ilk yanıtlarını yazabilir.
+                </EmptyState>
+              ) : (
+                <ul className="grid gap-4 sm:grid-cols-2">
+                  {[...published, ...drafts].map((c) => (
+                    <li key={c.id} className="flex min-w-0">
+                      <CapsuleCard capsule={c} />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
-          )}
+
+            <div className="contents lg:order-2 lg:block lg:space-y-6">
+              <div className="order-1 min-w-0">
+                <ReviewList key={resets} />
+              </div>
+              <ClassList classes={classes.data} />
+            </div>
+          </div>
         </>
       )}
     </div>
@@ -154,21 +153,51 @@ function DemoReset({ onDone }) {
   )
 }
 
-function ClassCard({ item }) {
+function Stats({ classes, capsules }) {
+  const sum = (key) => capsules.reduce((total, { counts }) => total + counts[key], 0)
+  const review = sum('needsReview')
+  const items = [
+    ['Sınıf', classes.length, School, 'bg-brand-50 text-brand-700'],
+    ['Yayındaki kapsül', capsules.filter((c) => c.status === 'published').length, Package, 'bg-coral-50 text-coral-600'],
+    ['Biten rapor', sum('completed'), FileCheck2, 'bg-second-50 text-second-700'],
+    ['Onay bekleyen puan', review, ClipboardCheck, review ? 'bg-warn-50 text-warn-700' : 'bg-first-100 text-first-700'],
+  ]
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <p className="text-lg font-bold">
-          {item.name} · {item.subject}
-        </p>
-        <p className="text-sm text-ink-faint">
-          {item.level} · {item.studentCount} öğrenci
-        </p>
-      </div>
-      <div className="rounded-control bg-brand-50 px-4 py-2 text-brand-700">
-        <p className="text-xs font-semibold">Katılım kodu</p>
-        <p className="font-mono text-xl font-bold tracking-wider select-all">{item.joinCode}</p>
-      </div>
+    <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {items.map(([text, value, Icon, tone]) => (
+        <div key={text} className="flex items-center gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line">
+          <span aria-hidden="true" className={cx('hidden size-11 shrink-0 place-items-center rounded-xl min-[400px]:grid', tone)}>
+            <Icon className="size-5" />
+          </span>
+          <div className="flex min-w-0 flex-col-reverse">
+            <dt className="text-[13px] leading-tight text-ink-soft">{text}</dt>
+            <dd className="text-2xl leading-tight font-extrabold">{value}</dd>
+          </div>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function ClassList({ classes }) {
+  return (
+    <Card title="Sınıfların" className="order-3 min-w-0">
+      <ul className="divide-y divide-line">
+        {classes.map((c) => (
+          <li key={c.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+            <div className="min-w-0">
+              <p className="font-bold">
+                {c.name} · {c.subject}
+              </p>
+              <p className="text-sm text-ink-faint">{c.studentCount} öğrenci</p>
+            </div>
+            <p className="shrink-0 rounded-control bg-brand-50 px-2.5 py-1.5 font-mono text-sm font-bold tracking-wide text-brand-700">
+              <span className="sr-only">Katılım kodu: </span>
+              <span className="select-all">{c.joinCode}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }
@@ -225,9 +254,13 @@ function Skeleton() {
   return (
     <div className="space-y-8" aria-busy="true" aria-label="Kapsüller yükleniyor">
       <div className="h-12 w-56 animate-pulse rounded-lg bg-first-100" />
-      <div className="h-24 animate-pulse rounded-card bg-first-100 sm:w-1/2" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-20 animate-pulse rounded-card bg-first-100" />
+        ))}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {[0, 1].map((i) => (
           <div key={i} className="h-52 animate-pulse rounded-card bg-first-100" />
         ))}
       </div>

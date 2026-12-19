@@ -5,7 +5,7 @@ import { makeApp } from './helpers.js';
 
 const CLIMATE = 1; // open
 const QUAKES = 2; // locked for the demo students
-const PLANTS = 3; // no first response yet
+const CELLS = 4; // no first response yet
 
 async function setup(t, { demoMode = true } = {}) {
   const config = { demoMode, teacherUids: ['teacher'], demoStudentUids: ['ada', 'deniz'] };
@@ -19,7 +19,7 @@ async function setup(t, { demoMode = true } = {}) {
   db.exec(`
     INSERT INTO users (firebase_uid, name, role) VALUES
       ('other', 'Başka Öğretmen', 'teacher'), ('guest', 'Konuk', 'student'), ('outsider', 'Yabancı', 'student');
-    INSERT INTO class_students (class_id, student_id) SELECT 1, id FROM users WHERE firebase_uid = 'guest';
+    INSERT INTO class_students (class_id, student_id) SELECT k.id, u.id FROM classes k, users u WHERE u.firebase_uid = 'guest';
   `);
   const post = (path, as, body) => request(`/api/${path}`, { as, method: 'POST', body });
   return {
@@ -30,9 +30,7 @@ async function setup(t, { demoMode = true } = {}) {
     reset: (as) => post('demo/reset', as),
     answer: (as, capsuleId) => post(`capsules/${capsuleId}/responses`, as, { text: 'Levhalar hareket eder.', confidence: 80 }),
     sample: (as, capsuleId) => request(`/api/demo/sample/${capsuleId}`, { as }),
-    // Only the 9-A class: the other demo classes follow the same rules.
-    states: async (as) => (await request('/api/capsules', { as })).body
-      .filter(({ className }) => className === '9-A').map((capsule) => capsule.state),
+    states: async (as) => (await request('/api/capsules', { as })).body.map((capsule) => capsule.state),
   };
 }
 
@@ -46,8 +44,8 @@ test('a student opens only their own locked capsule', async (t) => {
   assertError(await open('ada', { capsuleId: QUAKES, studentId: id('deniz') }), 403, 'forbidden');
 
   assert.deepEqual(await open('ada', { capsuleId: QUAKES }), { status: 200, body: { state: 'ready' } });
-  assert.deepEqual(await states('ada'), ['ready', 'ready', 'active']);
-  assert.deepEqual(await states('deniz'), ['ready', 'locked', 'active']);
+  assert.deepEqual(await states('ada'), ['ready', 'missed', 'ready', 'active']);
+  assert.deepEqual(await states('deniz'), ['ready', 'missed', 'locked', 'active']);
 
   const second = await answer('ada', QUAKES);
   assert.equal(second.body.round, 2);
@@ -58,7 +56,7 @@ test('a student opens only their own locked capsule', async (t) => {
 
 test('only a locked capsule can be opened', async (t) => {
   const { db, open } = await setup(t);
-  for (const capsuleId of [CLIMATE, PLANTS]) assertError(await open('ada', { capsuleId }), 409, 'not_locked');
+  for (const capsuleId of [CLIMATE, CELLS]) assertError(await open('ada', { capsuleId }), 409, 'not_locked');
   assert.equal(db.prepare('SELECT count(*) FROM demo_openings').pluck().get(), 0);
 
   assert.equal((await open('ada', { capsuleId: QUAKES })).status, 200);
@@ -72,7 +70,7 @@ test('a teacher opens a capsule for a student of their own class', async (t) => 
   assertError(await open('teacher', { capsuleId: QUAKES }), 400, 'invalid_input');
   assertError(await open('teacher', { capsuleId: QUAKES, studentId: id('outsider') }), 404, 'not_found');
   assert.deepEqual(await open('teacher', body), { status: 200, body: { state: 'ready' } });
-  assert.deepEqual(await states('ada'), ['ready', 'ready', 'active']);
+  assert.deepEqual(await states('ada'), ['ready', 'missed', 'ready', 'active']);
 });
 
 test('wrong capsules and bodies are refused', async (t) => {
@@ -92,13 +90,13 @@ test('a demo student starts over without touching anyone else', async (t) => {
 
   db.prepare("UPDATE analyses SET status = 'completed' WHERE student_id = ?").run(id('ada'));
   assert.deepEqual(await reset('ada'), { status: 200, body: { ok: true } }); // deniz is still being analyzed
-  assert.deepEqual(await states('ada'), ['ready', 'locked', 'active']);
-  assert.deepEqual(await states('deniz'), ['analyzing', 'locked', 'active']);
+  assert.deepEqual(await states('ada'), ['ready', 'missed', 'locked', 'active']);
+  assert.deepEqual(await states('deniz'), ['analyzing', 'missed', 'locked', 'active']);
 });
 
 test('a student who is not a demo account keeps their work', async (t) => {
   const { db, id, reset, answer } = await setup(t);
-  await answer('guest', PLANTS);
+  await answer('guest', CELLS);
   assertError(await reset('guest'), 403, 'forbidden');
   assert.equal(db.prepare('SELECT count(*) FROM responses WHERE student_id = ?').pluck().get(id('guest')), 1);
 });
@@ -135,7 +133,7 @@ test('a teacher takes back only their own review decisions', async (t) => {
 
 test('demo endpoints do not exist outside demo mode', async (t) => {
   const { open, reset, sample } = await setup(t, { demoMode: false });
-  assertError(await sample('ada', PLANTS), 404, 'not_found');
+  assertError(await sample('ada', CELLS), 404, 'not_found');
   assertError(await open('ada', { capsuleId: QUAKES }), 404, 'not_found');
   assertError(await reset('ada'), 404, 'not_found');
 });
@@ -143,13 +141,13 @@ test('demo endpoints do not exist outside demo mode', async (t) => {
 test('the ready-made answer follows the round and never shows the first response', async (t) => {
   const { db, open, sample, answer, request } = await setup(t);
   assertError(await sample('ada', QUAKES), 409, 'not_answerable');
-  const first = await sample('ada', PLANTS);
+  const first = await sample('ada', CELLS);
   assert.equal(first.status, 200);
 
   await open('ada', { capsuleId: QUAKES });
   for (const { id, state } of (await request('/api/capsules', { as: 'ada' })).body) {
     const { status, body } = await sample('ada', id);
-    if (state === 'locked') assert.equal(status, 409);
+    if (state === 'missed') assert.equal(status, 409);
     else {
       assert.equal(status, 200);
       const saved = db.prepare('SELECT text FROM responses WHERE capsule_id = ? AND round = 1').pluck().all(id);
@@ -159,8 +157,8 @@ test('the ready-made answer follows the round and never shows the first response
 
   await answer('ada', QUAKES);
   assertError(await sample('ada', QUAKES), 409, 'not_answerable');
-  assertError(await sample('teacher', PLANTS), 403, 'forbidden');
-  assertError(await sample('outsider', PLANTS), 403, 'forbidden');
-  db.prepare("UPDATE capsules SET title = 'Başka' WHERE id = ?").run(PLANTS);
-  assertError(await sample('ada', PLANTS), 404, 'not_found');
+  assertError(await sample('teacher', CELLS), 403, 'forbidden');
+  assertError(await sample('outsider', CELLS), 403, 'forbidden');
+  db.prepare("UPDATE capsules SET title = 'Başka' WHERE id = ?").run(CELLS);
+  assertError(await sample('ada', CELLS), 404, 'not_found');
 });

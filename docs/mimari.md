@@ -203,7 +203,7 @@ Jüri 19:00 ile 19:45 arasında uygulamayı takım yanında olmadan dener. `DEMO
 | Depremler: "Depremler neden meydana gelir?" | 15 Ocak 2027 | `locked`: geri sayımı görür, "Açılış gününe git" ile açar |
 | Fotosentez: "Bitkiler besinini nasıl üretir?" | 19 Mart 2027 | `active`: ilk yanıtını kendisi yazar |
 
-İlk kapsülde altı kurgusal öğrencinin iki yanıtı da bulunur: gelişen, yanlışı süren (iki öğrenci), "bilmiyorum" ile başlayan, gerileyen ve konu dışı yazan. Böylece sınıf özeti dolu görünür ve agent'ın farklı yollar izlediği gösterilebilir. Fizik ve biyolojinin ilk kapsüllerinde de üçer kurgusal öğrenci vardır.
+İlk kapsülde altı kurgusal öğrencinin iki yanıtı da bulunur: gelişen, yanlışı süren (iki öğrenci), "bilmiyorum" ile başlayan, gerileyen ve konu dışı yazan. Böylece sınıf özeti dolu görünür ve agent'ın farklı yollar izlediği gösterilebilir. Fizikteki Serbest Düşme kapsülünde de üç kurgusal öğrenci vardır. Demo öğrencisi her durumdan bir kapsül görür: hazır, kilitli, açık ve kaçırılmış.
 
 Seed yalnızca yanıtları yazar. Raporları `npm run seed -- --analyze` ile **gerçek agent** üretir, elle yazılmış puan kullanılmaz. Öğrenciler sırayla analiz edilir, çünkü agent bir yanlışın sınıfta yaygın olduğunu daha önce biten raporlardan anlar.
 

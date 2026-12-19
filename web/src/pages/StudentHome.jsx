@@ -71,8 +71,8 @@ export default function StudentHome() {
       ) : (
         rest.length > 0 && (
           <section aria-labelledby="all-capsules">
-            <h2 id="all-capsules" className="sr-only">
-              Diğer kapsüller
+            <h2 id="all-capsules" className="mb-4 text-xl font-bold">
+              {ready.length > 0 ? 'Diğer kapsüllerin' : 'Kapsüllerin'}
             </h2>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {rest.map((c, i) => (
@@ -92,7 +92,11 @@ export default function StudentHome() {
       )}
 
       {hasClass && (
-        <Card title="Başka bir sınıfa katıl" className="max-w-xl">
+        <Card className="grid items-center gap-4 sm:grid-cols-2">
+          <div>
+            <h2 className="text-lg font-bold">Başka bir sınıfa katıl</h2>
+            <p className="text-[15px] text-ink-soft">Öğretmeninin verdiği kodu yaz.</p>
+          </div>
           <JoinClass compact onJoined={reload} />
         </Card>
       )}
@@ -108,23 +112,29 @@ function greeting() {
   return 'İyi akşamlar'
 }
 
+const SUMMARY = [
+  ['ready', 'açıldı', 'bg-coral-500'],
+  ['active', 'ilk yanıtını bekliyor', 'bg-brand-500'],
+  ['locked', 'kilitli', 'bg-first-400'],
+  ['completed', 'tamamlandı', 'bg-second-500'],
+  ['missed', 'kaçırıldı', 'bg-warn-500'],
+]
+
 function Summary({ list }) {
-  const count = (s) => list.filter((c) => c.state === s).length
-  const parts = [
-    [count('ready'), 'açıldı'],
-    [count('active'), 'ilk yanıtını bekliyor'],
-    [count('locked'), 'kilitli'],
-    [count('completed'), 'tamamlandı'],
-  ].filter(([n]) => n > 0)
+  const counts = SUMMARY.map(([state, ...rest]) => [list.filter((c) => c.state === state).length, ...rest])
   return (
-    <p className="mt-2 text-ink-soft">
-      {parts.map(([n, text], i) => (
-        <span key={text}>
-          {i > 0 && ' · '}
-          <strong className="text-ink">{n}</strong> {text}
-        </span>
-      ))}
-    </p>
+    <ul className="mt-4 flex flex-wrap gap-2">
+      {counts
+        .filter(([n]) => n > 0)
+        .map(([n, text, dot]) => (
+          <li key={text} className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-sm text-ink-soft shadow-card ring-1 ring-line">
+            <span className={`size-2 rounded-full ${dot}`} aria-hidden="true" />
+            <span>
+              <strong className="text-ink">{n}</strong> {text}
+            </span>
+          </li>
+        ))}
+    </ul>
   )
 }
 
