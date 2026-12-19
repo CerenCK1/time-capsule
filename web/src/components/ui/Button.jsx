@@ -53,7 +53,7 @@ export default function Button({
           className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shine bg-gradient-to-r from-transparent via-white/25 to-transparent"
         />
       )}
-      {loading ? <Spinner className="-ml-0.5" label="İşleniyor" /> : Icon && <Icon className="-ml-0.5 size-[1.15em]" aria-hidden="true" />}
+      {loading ? <Spinner className="-ml-0.5" label="İşleniyor" /> : Icon && <Icon className="-ml-0.5 size-[1.15em] shrink-0" aria-hidden="true" />}
       {children}
     </Component>
   )
