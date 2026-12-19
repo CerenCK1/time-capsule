@@ -28,6 +28,12 @@
   --color-brand-600: #2a42cc;
   --color-brand-700: #2234a3;
   --color-brand-900: #141d5c;
+  --color-brand-950: #0a0f33;
+
+  /* Night sky behind the capsule on the landing page */
+  --color-night: #070b24;
+  --color-night-soft: #121a4a;
+  --color-glow: #7f95ff;
 
   --color-coral-50: #fff1ec;
   --color-coral-100: #ffe0d5;
@@ -63,9 +69,14 @@
   --shadow-card: 0 1px 2px rgb(22 24 29 / 0.04), 0 4px 16px -6px rgb(22 24 29 / 0.08);
   --shadow-lift: 0 2px 4px rgb(22 24 29 / 0.05), 0 16px 32px -12px rgb(22 24 29 / 0.18);
   --shadow-dialog: 0 24px 64px -16px rgb(20 29 92 / 0.35);
+  --shadow-glow: 0 8px 24px -6px rgb(58 85 230 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --shadow-glow-lg: 0 18px 48px -12px rgb(58 85 230 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.2);
 
   --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shine: shine 3.2s ease-in-out infinite;
+  --animate-twinkle: twinkle 3s ease-in-out infinite;
 
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(8px); }
@@ -75,6 +86,48 @@
     from { opacity: 0; transform: scale(0.96); }
     to { opacity: 1; transform: none; }
   }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes shine {
+    0%, 60% { transform: translateX(-120%) skewX(-20deg); }
+    100% { transform: translateX(220%) skewX(-20deg); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+  }
+}
+
+/* Soft colour mesh behind signed-in pages */
+@utility bg-mesh {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(60rem 30rem at 100% -10%, rgb(58 85 230 / 0.10), transparent 60%),
+    radial-gradient(40rem 24rem at -10% 10%, rgb(24 164 104 / 0.08), transparent 60%),
+    radial-gradient(36rem 20rem at 50% 110%, rgb(255 106 69 / 0.06), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Brand gradient used on primary buttons and highlights */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--color-brand-500) 0%, var(--color-brand-700) 100%);
+}
+
+/* Growth gradient: first answer gray to second answer green */
+@utility text-growth {
+  background-image: linear-gradient(90deg, #b9c3ff 0%, var(--color-second-400) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Frosted card on dark backgrounds */
+@utility glass {
+  background: rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
 }
 
 @layer base {

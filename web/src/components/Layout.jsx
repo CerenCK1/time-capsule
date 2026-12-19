@@ -1,5 +1,5 @@
 import { LogOut } from 'lucide-react'
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth.jsx'
 import { ROLE_LABELS } from '../labels.js'
 import Logo from './Logo.jsx'
@@ -8,11 +8,12 @@ import { Button } from './ui/index.js'
 // Shell for every signed-in page: top bar with the user and sign-out, page content below.
 export default function Layout() {
   const { me, logout } = useAuth()
+  const { pathname } = useLocation()
   const name = me.name || me.email
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-line/80 bg-paper/85 backdrop-blur-md">
+    <div className="min-h-screen bg-mesh">
+      <header className="sticky top-0 z-20 border-b border-line/80 bg-paper/70 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           <Link to="/" className="rounded-control" aria-label="Ana sayfa">
             <Logo />
@@ -23,7 +24,7 @@ export default function Layout() {
               <p className="text-xs text-ink-faint">{ROLE_LABELS[me.role] ?? me.role}</p>
             </div>
             <span
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-gradient text-sm font-bold text-white shadow-glow"
               aria-hidden="true"
             >
               {initials(name)}
@@ -34,7 +35,8 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      {/* key restarts the entrance animation on every page change */}
+      <main key={pathname} className="mx-auto max-w-5xl animate-fade-up px-4 py-8 sm:px-6 sm:py-10">
         <Outlet />
       </main>
     </div>

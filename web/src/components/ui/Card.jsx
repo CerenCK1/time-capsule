@@ -1,10 +1,15 @@
 import { cx } from './cx.js'
 
-// <Card title="Başlık" actions={<Button />}>…</Card>
-export default function Card({ title, actions, className, children, ...props }) {
+// <Card title="Başlık" actions={<Button />} interactive>…</Card>
+// `interactive` lifts the card on hover, for cards that are links or open something.
+export default function Card({ title, actions, interactive = false, className, children, ...props }) {
   return (
     <section
-      className={cx('rounded-card bg-surface p-5 shadow-card ring-1 ring-line sm:p-6', className)}
+      className={cx(
+        'rounded-card bg-surface p-5 shadow-card ring-1 ring-line sm:p-6',
+        interactive && 'transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-lift',
+        className,
+      )}
       {...props}
     >
       {(title || actions) && (

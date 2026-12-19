@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Send, Sparkles } from 'lucide-react'
-import Logo from '../components/Logo.jsx'
+import CapsuleScene from '../components/brand/CapsuleScene.jsx'
 import {
   Alert,
   Badge,
@@ -44,15 +44,24 @@ export default function DesignSystem() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6">
-      <header className="space-y-3">
-        <Logo />
-        <h1 className="text-4xl font-extrabold">Tasarım sistemi</h1>
-        <p className="max-w-2xl text-lg text-ink-soft">
-          Bütün ekranlar bu renkleri ve bileşenleri kullanır. Bileşenler{' '}
-          <code className="rounded bg-first-100 px-1.5 py-0.5 text-[15px]">components/ui</code> içinde.
-        </p>
+    <div className="min-h-screen bg-mesh">
+      <header className="relative overflow-hidden bg-night text-white">
+        <div className="absolute inset-0 bg-[radial-gradient(50rem_24rem_at_80%_20%,rgb(58_85_230/0.45),transparent_70%)]" />
+        <div className="relative mx-auto grid max-w-5xl items-center gap-6 px-4 py-12 sm:px-6 md:grid-cols-[1.1fr_1fr]">
+          <div className="space-y-4">
+            <p className="text-sm font-semibold text-glow">TimeCapsule AI</p>
+            <h1 className="text-4xl font-extrabold sm:text-5xl">
+              Tasarım <span className="text-growth">sistemi</span>
+            </h1>
+            <p className="max-w-md text-lg text-white/70">
+              Bütün ekranlar bu renkleri, bileşenleri ve hareketleri kullanır. Bileşenler{' '}
+              <code className="rounded bg-white/10 px-1.5 py-0.5 text-[15px]">components/ui</code> içinde.
+            </p>
+          </div>
+          <CapsuleScene className="mx-auto w-full max-w-sm" />
+        </div>
       </header>
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6">
 
       <Card title="Renkler">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -79,6 +88,10 @@ export default function DesignSystem() {
             <Button size="lg" icon={Sparkles}>
               Büyük düğme
             </Button>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2 rounded-control bg-night p-4">
+            <Button variant="light">Açık zeminde</Button>
+            <Button variant="glass">Cam düğme</Button>
           </div>
         </Card>
 
@@ -130,7 +143,7 @@ export default function DesignSystem() {
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Boş durum">
+        <Card title="Boş durum" interactive>
           <EmptyState title="Henüz bir sınıfın yok" action={<Button icon={Plus}>Sınıfa katıl</Button>}>
             Öğretmeninin verdiği kodla sınıfa katıldığında kapsüllerin burada görünür.
           </EmptyState>
@@ -159,6 +172,7 @@ export default function DesignSystem() {
       >
         Gönderdikten sonra değiştiremezsin.
       </ConfirmDialog>
+      </div>
     </div>
   )
 }
