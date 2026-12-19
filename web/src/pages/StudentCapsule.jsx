@@ -188,7 +188,7 @@ function Locked({ capsule, justLocked, onOpened }) {
             göreceksin.
           </p>
         </div>
-        <CapsuleScene className="absolute -top-2 -right-3 -z-10 w-32 sm:static sm:z-auto sm:mx-auto sm:w-full sm:max-w-[200px]" />
+        <CapsuleScene className="order-first -my-3 mx-auto w-40 sm:order-none sm:my-0 sm:w-full sm:max-w-[200px]" />
       </div>
 
       <Countdown to={capsule.opensAt} onDone={onOpened} className="mt-6" />

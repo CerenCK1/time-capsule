@@ -1,72 +1,81 @@
 import { motion, useReducedMotion } from 'motion/react'
+import { ArrowRight } from 'lucide-react'
 import CapsuleScene from '../brand/CapsuleScene.jsx'
 import { cx } from '../ui/index.js'
 
-// The capsule with the two answers it holds floating around it.
-const CHIPS = [
-  {
-    when: 'Eylül · ilk yanıt',
-    text: '“Depremler yerin altındaki hareketlerden olur.”',
-    tone: 'first',
-    pos: 'left-0 top-0 -rotate-2 sm:top-[8%] sm:-rotate-3',
-    delay: 0.6,
-  },
-  {
-    when: 'Aralık · ikinci yanıt',
-    text: '“Fay hatlarında biriken gerilim aniden açığa çıkar.”',
-    tone: 'second',
-    pos: 'right-0 bottom-0 rotate-2 sm:bottom-[12%]',
-    delay: 0.9,
-  },
-]
+const SCORE = { first: 25, second: 90 }
 
+const rise = (delay) => ({
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+  transition: { delay, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] },
+})
+
+// The capsule, then the two answers it holds and what changed between them.
+// Everything sits in its own row, so no text can cover the capsule at any width.
 export default function HeroStage({ className }) {
   const still = useReducedMotion()
 
   return (
-    <div className={cx('relative mx-auto aspect-[4/5] w-full sm:aspect-square max-w-[520px]', className)}>
+    <div className={cx('mx-auto w-full max-w-[560px] lg:mx-0', className)}>
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
-        className="absolute inset-x-0 inset-y-[10%] sm:inset-[6%]"
+        className="pointer-events-none mx-auto w-[min(21rem,88%)]"
       >
-        <CapsuleScene className="size-full" />
+        {/* The scene is square with empty sky above and below the capsule. */}
+        <CapsuleScene className="-my-[9%] w-full" />
       </motion.div>
 
-      {CHIPS.map((c, i) => (
-        <motion.figure
-          key={c.when}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: c.delay, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-          className={cx('absolute w-[72%] max-w-[270px] sm:w-[62%]', c.pos)}
+      <div className="grid items-stretch gap-2 min-[480px]:grid-cols-[1fr_auto_1fr] min-[480px]:gap-3">
+        <Answer tone="first" when="Eylül · ilk yanıt" delay={0.5}>
+          “Depremler yerin altındaki hareketlerden olur.”
+        </Answer>
+        <motion.span
+          {...rise(0.7)}
+          aria-hidden="true"
+          className="grid size-8 place-items-center self-center justify-self-center rounded-full bg-white/10 text-white/80 ring-1 ring-white/20"
         >
-          <motion.div
-            animate={still ? undefined : { y: [0, i ? 8 : -8, 0] }}
-            transition={{ duration: 5 + i, repeat: Infinity, ease: 'easeInOut' }}
-            className={cx(
-              'rounded-2xl p-3.5 text-left shadow-dialog ring-1 backdrop-blur-md sm:p-4',
-              c.tone === 'first' ? 'bg-white/10 ring-white/20' : 'bg-second-500/15 ring-second-400/40',
-            )}
-          >
-            <figcaption className="flex items-center gap-2 text-xs font-bold text-white/70">
-              <span className={cx('size-2 rounded-full', c.tone === 'first' ? 'bg-first-400' : 'bg-second-400')} />
-              {c.when}
-            </figcaption>
-            <blockquote className="mt-1.5 text-[13px] leading-snug font-medium text-white sm:text-sm">{c.text}</blockquote>
-          </motion.div>
-        </motion.figure>
-      ))}
+          <ArrowRight className="size-4 max-[479px]:rotate-90" />
+        </motion.span>
+        <Answer tone="second" when="Aralık · ikinci yanıt" delay={0.9}>
+          “Fay hatlarında biriken gerilim aniden açığa çıkar.”
+        </Answer>
+      </div>
 
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1.3, type: 'spring', stiffness: 260, damping: 18 }}
-        className="absolute bottom-[21%] left-0 rounded-full sm:top-[52%] sm:bottom-auto sm:left-[2%] bg-coral-500 px-3 py-1.5 text-xs font-bold text-white shadow-[0_8px_24px_-6px_rgb(255_106_69/0.7)] sm:text-sm"
-      >
-        Neden-sonuç 25 → 90
+      <motion.div {...rise(1.1)} className="mt-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+        <p className="flex items-baseline justify-between gap-3 text-sm">
+          <span className="font-semibold text-white/70">Neden-sonuç puanı</span>
+          <span className="font-bold whitespace-nowrap">
+            <span className="text-white/60">{SCORE.first}</span> → <span className="text-lg text-second-400">{SCORE.second}</span>
+          </span>
+        </p>
+        <div aria-hidden="true" className="relative mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+          <motion.div
+            initial={{ width: `${still ? SCORE.second : SCORE.first}%` }}
+            animate={{ width: `${SCORE.second}%` }}
+            transition={{ delay: 1.6, duration: 1.2, ease: [0.2, 0.8, 0.2, 1] }}
+            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-first-400 to-second-400"
+          />
+        </div>
       </motion.div>
     </div>
+  )
+}
+
+function Answer({ tone, when, delay, children }) {
+  const first = tone === 'first'
+  return (
+    <motion.figure
+      {...rise(delay)}
+      className={cx('min-w-0 rounded-2xl p-4 text-left ring-1', first ? 'bg-white/10 ring-white/15' : 'bg-second-500/15 ring-second-400/40')}
+    >
+      <figcaption className="flex items-center gap-2 text-xs font-bold text-white/70">
+        <span className={cx('size-2 shrink-0 rounded-full', first ? 'bg-first-400' : 'bg-second-400')} />
+        {when}
+      </figcaption>
+      <blockquote className="mt-1.5 text-sm leading-snug font-medium text-white">{children}</blockquote>
+    </motion.figure>
   )
 }

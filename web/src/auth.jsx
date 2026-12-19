@@ -12,6 +12,8 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined)
   const [me, setMe] = useState(null)
   const [meError, setMeError] = useState(null)
+  // True after the user signs out on purpose, so the next account does not land on their last page.
+  const [loggedOut, setLoggedOut] = useState(false)
 
   const loadMe = useCallback(async () => {
     try {
@@ -31,7 +33,10 @@ export function AuthProvider({ children }) {
         setUser(next)
         setMe(null)
         setMeError(null)
-        if (next) loadMe()
+        if (next) {
+          setLoggedOut(false)
+          loadMe()
+        }
       }),
     [loadMe],
   )
@@ -41,12 +46,15 @@ export function AuthProvider({ children }) {
     return loadMe()
   }, [loadMe])
 
-  const logout = useCallback(() => signOut(auth), [])
+  const logout = useCallback(() => {
+    setLoggedOut(true)
+    return signOut(auth)
+  }, [])
 
   const value = useMemo(() => {
     const loading = user === undefined || (Boolean(user) && !me && !meError)
-    return { user, me, meError, loading, refreshMe, logout }
-  }, [user, me, meError, refreshMe, logout])
+    return { user, me, meError, loading, loggedOut, refreshMe, logout }
+  }, [user, me, meError, loggedOut, refreshMe, logout])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
