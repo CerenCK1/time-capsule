@@ -131,7 +131,7 @@ export default function AuthCard({ className }) {
               setError('')
             }}
             className={cx(
-              'relative z-10 min-h-10 rounded-[0.6rem] text-[15px] font-semibold transition-colors',
+              'relative z-10 min-h-11 rounded-[0.6rem] text-[15px] font-semibold transition-colors',
               mode === key ? 'text-ink' : 'text-ink-faint hover:text-ink-soft',
             )}
           >

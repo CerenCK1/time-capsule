@@ -58,7 +58,7 @@ export default function StudentCapsule() {
   return (
     <div className="mx-auto max-w-3xl">
       <BackLink />
-      <header className="mt-4 flex flex-wrap items-start justify-between gap-3">
+      <header className="mt-1 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-ink-faint">
             {capsule.subject} · {capsule.className}
@@ -112,7 +112,7 @@ export default function StudentCapsule() {
 
 function BackLink() {
   return (
-    <Link to="/" className="inline-flex items-center gap-1.5 rounded-control text-sm font-semibold text-ink-soft hover:text-ink">
+    <Link to="/" className="-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-ink-soft hover:text-ink">
       <ArrowLeft className="size-4" aria-hidden="true" />
       Kapsüllerim
     </Link>
