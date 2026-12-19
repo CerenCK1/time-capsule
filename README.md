@@ -2,6 +2,11 @@
 
 Node.js + Express backend. Sunucuda nginx arkasında, systemd servisi olarak çalışır.
 
+## Hackathon dokümanları
+
+- [Katılımcı Rehberi](docs/katilimci-rehberi.md): tema, kurallar, saat planı, değerlendirme
+- [README Şablonu](docs/readme-sablonu.md): teslimden önce bu README'nin doldurulması gereken format
+
 ## Gereksinimler
 
 - Node.js 20 veya üstü (önerilen: 22, bkz. `.nvmrc`)
