@@ -39,7 +39,7 @@ export default function TeacherHome() {
           <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Kapsüller</h1>
         </div>
         {hasClass && (
-          <div className="flex flex-wrap gap-3">
+          <div className="flex w-full flex-wrap gap-3 *:flex-1 sm:w-auto sm:*:flex-none">
             {me.demo && (
               <DemoReset
                 onDone={() => {

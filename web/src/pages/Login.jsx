@@ -25,9 +25,9 @@ export default function Login() {
         />
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-night" />
 
-        <header className="mx-auto flex max-w-6xl items-center justify-between px-4 pt-5 sm:px-6">
+        <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-5 sm:px-6">
           <Logo tone="light" />
-          <a href="#nasil-calisir" className="inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-white/70 hover:text-white">
+          <a href="#nasil-calisir" className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold whitespace-nowrap text-white ring-1 ring-white/20 backdrop-blur-md transition-colors ring-inset hover:bg-white/20">
             Nasıl çalışır?
           </a>
         </header>

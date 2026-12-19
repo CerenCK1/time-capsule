@@ -151,12 +151,12 @@ function ReadySpotlight({ capsule, delay }) {
             {capsule.firstSubmittedAt && <>İlk yanıtını {formatDate(capsule.firstSubmittedAt)} tarihinde verdin. </>}
             Şimdi aynı soruyu, ilk yanıtını görmeden yeniden yanıtla ve düşüncenin nasıl değiştiğini gör.
           </p>
-          <Button as={Link} to={`/kapsul/${capsule.id}`} variant="light" size="lg" className="mt-6">
+          <Button as={Link} to={`/kapsul/${capsule.id}`} variant="light" size="lg" className="mt-6 w-full sm:w-auto">
             İkinci yanıtını yaz
             <ArrowRight className="size-5" aria-hidden="true" />
           </Button>
         </div>
-        <CapsuleScene className="mx-auto -my-4 hidden w-full max-w-[220px] sm:block" />
+        <CapsuleScene className="absolute -top-2 -right-3 -z-10 w-32 sm:static sm:z-auto sm:mx-auto sm:-my-4 sm:w-full sm:max-w-[220px]" />
       </div>
     </motion.section>
   )

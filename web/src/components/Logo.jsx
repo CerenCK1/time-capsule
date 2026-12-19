@@ -19,8 +19,8 @@ export default function Logo({ tone = 'dark', className }) {
   const light = tone === 'light'
   return (
     <span className={cx('inline-flex items-center gap-2.5', className)}>
-      <LogoMark />
-      <span className={cx('text-lg font-extrabold tracking-tight', light ? 'text-white' : 'text-ink')}>
+      <LogoMark className="shrink-0" />
+      <span className={cx('text-lg font-extrabold tracking-tight whitespace-nowrap', light ? 'text-white' : 'text-ink')}>
         TimeCapsule <span className={light ? 'text-glow' : 'text-brand-600'}>AI</span>
       </span>
     </span>
