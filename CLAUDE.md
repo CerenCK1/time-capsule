@@ -30,7 +30,7 @@ Projeyle ilgili bir soruda grep yapmadan veya dosyaları baştan sona okumadan �
 
 | Konu | Dosya |
 |---|---|
-| Ürün ne yapar, kapsam, güvenlik | `docs/proje-tanimi.md` |
+| Ürün ne yapar, kapsam, güvenlik, görev planı (bölüm 10) | `docs/proje-tanimi.md` |
 | Klasörler, sahipleri, durumlar, ekranlar, demo, yapım sırası | `docs/mimari.md` |
 | Tablolar, API uçları, örnek yanıtlar | `docs/veritabani-ve-api.md` |
 | Agent araçları, puanlama, Gemini kullanımı, talimatlar | `docs/agent.md` |

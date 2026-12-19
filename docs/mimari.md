@@ -5,8 +5,8 @@ TimeCapsule AI'ın nasıl kurulacağını anlatır. Ürünün ne yaptığı ve k
 | Dosya | İçerik | Kim için? |
 |---|---|---|
 | Bu dosya | Genel yapı, kararlar, klasörler, durumlar, ekranlar, demo, sunucu, iş bölümü | Herkes |
-| [veritabani-ve-api.md](veritabani-ve-api.md) | Tablolar, API uçları, örnek yanıtlar | Kişi 1 ve 2 |
-| [agent.md](agent.md) | Araçlar, karar noktaları, puanlama, Gemini kullanımı | Kişi 3 |
+| [veritabani-ve-api.md](veritabani-ve-api.md) | Tablolar, API uçları, örnek yanıtlar | Herkes |
+| [agent.md](agent.md) | Araçlar, karar noktaları, puanlama, Gemini kullanımı | Ceren |
 | [graphify.md](graphify.md) | Projenin bilgi grafı ve Claude Code ile kullanımı | Herkes |
 
 > **Bugünkü durum (19 Aralık 2026):** Kodda Firebase girişi, `GET /api/me` ve `GET /health` çalışıyor. Geri kalan her şey bu belgelerdeki tasarıma göre yazılacak.
@@ -52,7 +52,7 @@ flowchart LR
 
 ## 2. Klasörler
 
-Bir klasörün tek sahibi vardır. Başkasının klasöründe değişiklik gerekiyorsa önce ona haber verin, böylece merge çakışmaları azalır.
+Her dosyanın tek sahibi vardır, ayrıntısı [görev planında](proje-tanimi.md#10-görev-planı). Kişi 1 Egemen, Kişi 2 Umut, Kişi 3 Ceren'dir. Başkasının dosyasında değişiklik gerekiyorsa önce ona haber verin, böylece merge çakışmaları azalır.
 
 | Yol | İçerik | Sahibi |
 |---|---|---|
@@ -61,12 +61,16 @@ Bir klasörün tek sahibi vardır. Başkasının klasöründe değişiklik gerek
 | `src/auth.js` | Firebase token doğrulama (hazır) | Kişi 1 |
 | `src/config.js` | Ortam değişkenlerini okur ve denetler | Kişi 1 |
 | `src/db/` | `schema.sql`, bağlantı ve ilk kurulum | Kişi 1 |
-| `src/routes/` | `me`, `classes`, `capsules`, `analyses`, `review`, `demo` | Kişi 1 |
+| `src/middleware/` | Rol kontrolü, istek sınırı, hata biçimi | Kişi 1 |
+| `src/routes/` | `me`, `classes`, `capsules`, `demo` | Kişi 1 |
+| `src/routes/` | `analyses`, `review`, `summary` | Kişi 3 |
 | `src/domain/capsuleState.js` | Öğrencinin kapsüldeki durumu (bölüm 3) | Kişi 1 |
-| `src/domain/scoring.js`, `quotes.js` | Puan birleştirme, sonuç, alıntı doğrulama | Kişi 3 |
-| `src/agent/` | `gemini.js`, `run.js`, `tools.js`, `prompts.js`, `queue.js` | Kişi 3 |
-| `src/db/seed.js` | Kurgusal sınıf ve yanıtlar | Kişi 3 |
-| `web/src/` | `pages/`, `components/`, `api.js` | Kişi 2 |
+| `src/domain/scoring.js`, `quotes.js`, `reportView.js` | Puan birleştirme, sonuç, alıntı doğrulama, role göre rapor alanları | Kişi 3 |
+| `src/agent/` | `gemini.js`, `run.js`, `tools.js`, `prompts.js`, `queue.js`, `analyzeSeed.js` | Kişi 3 |
+| `src/db/seed.js` | Kurgusal sınıf ve yanıtlar | Kişi 1 |
+| `web/src/` | `pages/`, `components/`, `api.js` (aşağıdaki iki satır hariç) | Kişi 2 |
+| `web/src/pages/` | `TeacherHome`, `TeacherCapsule`, `CapsuleForm` | Kişi 1 |
+| `web/src/components/teacher/` | `ReviewList`, `TeacherReportPanel`, `ClassSummary` | Kişi 3 |
 | `test/` | Her klasörün testi aynı adla: `test/scoring.test.js` gibi | Kodu yazan |
 
 `src/domain/` altındaki fonksiyonlar veritabanı veya ağ kullanmaz, yalnızca girdiden çıktı üretir. Ürünün kuralları burada durur, bu yüzden en kolay test edilen yer de burasıdır.
@@ -243,9 +247,11 @@ Veritabanı bilerek uygulama klasörünün dışında durur. `deploy.sh` sunucud
 
 | Kişi | Sorumluluk |
 |---|---|
-| 1 | Veritabanı, API, yetki kuralları, deploy |
-| 2 | Ekranlar, grafikler, telefon görünümü |
-| 3 | Agent, puanlama, örnek veri, README |
+| 1 - Egemen | Veritabanı, API, yetki kuralları, örnek veri, öğretmen ekranları, deploy |
+| 2 - Umut | Tasarım sistemi, öğrenci ekranları, rapor, grafikler, telefon görünümü |
+| 3 - Ceren | Agent, puanlama, analiz ve onay API'si ile arayüzü, README |
+
+Görev kodları, saatler ve dosya sahipliği [görev planında](proje-tanimi.md#10-görev-planı).
 
 Her adım canlı sunucuda çalışır hâle gelmeden sonrakine geçmeyin:
 
