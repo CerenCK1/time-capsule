@@ -19,7 +19,9 @@ export function requireAuth(verifyIdToken) {
     let decoded;
     try {
       decoded = await verifyIdToken(match[1]);
-    } catch {
+    } catch (err) {
+      // Firebase reports a bad token and a failed key download with the same code, so log the reason.
+      console.warn(`Sign-in rejected: ${err.message}`);
       return next(new HttpError(401, 'unauthenticated', 'Oturum geçersiz veya süresi dolmuş.'));
     }
     req.user = { uid: decoded.uid, email: decoded.email ?? null, name: decoded.name ?? null };

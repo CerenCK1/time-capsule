@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeApp } from './helpers.js';
 
-test('requests without a valid token return 401', async () => {
+test('requests without a valid token return 401', async (t) => {
+  const log = t.mock.method(console, 'warn', () => {});
   const { request, db } = await makeApp();
   for (const headers of [{}, { Authorization: 'Bearer nope' }]) {
     const { status, body } = await request('/api/me', { headers });
@@ -10,6 +11,7 @@ test('requests without a valid token return 401', async () => {
     assert.equal(body.code, 'unauthenticated');
   }
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 0);
+  assert.deepEqual(log.mock.calls.map((call) => call.arguments[0]), ['Sign-in rejected: bad token']);
 });
 
 test('the first request registers a student and the second does not duplicate it', async () => {
