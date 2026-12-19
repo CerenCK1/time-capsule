@@ -1,4 +1,4 @@
-# Hackathon Backend
+# Time Capsule
 
 Node.js + Express backend. Sunucuda nginx arkasında, systemd servisi olarak çalışır.
 

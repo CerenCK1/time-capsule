@@ -7,6 +7,7 @@ export function createApp() {
   app.get('/health', (_req, res) => {
     res.json({
       status: 'ok',
+    service: 'time-capsule',
       uptime: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
       env: process.env.NODE_ENV ?? 'development',

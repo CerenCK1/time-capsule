@@ -1,8 +1,8 @@
-# Düşünce İzi: Öğrencinin Düşünme Becerisindeki Gelişimi Ölçen Agent
+# Time Capsule: Öğrencinin Düşünme Becerisindeki Gelişimi Ölçen Agent
 
 ## 1. Kısaca
 
-Düşünce İzi, öğrencinin bir dersin başında ve sonunda yazdığı açık uçlu cevapları karşılaştırır. Sistem öğrencinin "ne bildiğini" değil, "nasıl düşündüğünü" ve bunun dönem boyunca nasıl değiştiğini gösterir. Bir agent, soruları düşünme seviyelerine göre üretir, her cevabı bir rubriğe göre puanlar, puanlarını kanıtla gerekçelendirip kendi değerlendirmesini doğrular. Sonunda öğrenciye ve öğretmene kanıta dayalı bir gelişim raporu sunar.
+Time Capsule, öğrencinin bir dersin başında ve sonunda yazdığı açık uçlu cevapları karşılaştırır. Sistem öğrencinin "ne bildiğini" değil, "nasıl düşündüğünü" ve bunun dönem boyunca nasıl değiştiğini gösterir. Bir agent, soruları düşünme seviyelerine göre üretir, her cevabı bir rubriğe göre puanlar, puanlarını kanıtla gerekçelendirip kendi değerlendirmesini doğrular. Sonunda öğrenciye ve öğretmene kanıta dayalı bir gelişim raporu sunar.
 
 ## 2. Problem
 
@@ -89,7 +89,7 @@ Puanlama ve karşılaştırma hesapları kodda yapılır. LLM yorumlama, puanlam
 
 ## 7. Neden agent?
 
-Normal bir web uygulaması soruları saklar ve cevapları toplar ama açık uçlu bir cevabın hangi düşünme seviyesine ulaştığına karar veremez. Tek bir prompt ise yirmi cevabı tutarlı biçimde puanlayamaz, kendi puanını doğrulayamaz ve veritabanındaki iki farklı dönemi karşılaştıramaz. Düşünce İzi'nde agent:
+Normal bir web uygulaması soruları saklar ve cevapları toplar ama açık uçlu bir cevabın hangi düşünme seviyesine ulaştığına karar veremez. Tek bir prompt ise yirmi cevabı tutarlı biçimde puanlayamaz, kendi puanını doğrulayamaz ve veritabanındaki iki farklı dönemi karşılaştıramaz. Time Capsule'da agent:
 
 - Hangi cevabın puanlanması gerektiğine karar verir.
 - Kendi puanını kontrol eder, tutarsızlıkta yeniden değerlendirir.

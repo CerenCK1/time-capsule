@@ -18,7 +18,7 @@ mkdir -p "$APP_DIR"
 
 cat > /etc/systemd/system/hackathon.service <<UNIT
 [Unit]
-Description=Hackathon backend
+Description=Time Capsule backend
 After=network.target
 
 [Service]
