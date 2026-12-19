@@ -9,7 +9,8 @@ ssh "$SSH_TARGET" DOMAIN="$DOMAIN" APP_DIR="$APP_DIR" APP_PORT="$APP_PORT" FIREB
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-apt-get install -y curl ca-certificates nginx rsync
+# npm runs a no-op "node-gyp rebuild" for better-sqlite3 even with its prebuilt binary, and that needs make.
+apt-get install -y curl ca-certificates nginx rsync make
 if ! command -v node >/dev/null || [ "$(node -v | cut -d. -f1 | tr -d v)" -lt 22 ]; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   apt-get install -y nodejs
