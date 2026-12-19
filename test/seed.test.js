@@ -7,8 +7,8 @@ import { makeApp } from './helpers.js';
 const UIDS = { teacherUids: ['teacher'], demoStudentUids: ['jury1', 'jury2'] };
 const TABLES = ['users', 'classes', 'class_students', 'capsules', 'responses', 'analyses', 'demo_openings'];
 
-async function setup() {
-  const app = await makeApp({ config: UIDS, now: () => new Date('2026-12-19T16:00:00.000Z') });
+async function setup(queue) {
+  const app = await makeApp({ config: UIDS, queue, now: () => new Date('2026-12-19T16:00:00.000Z') });
   const { db, request } = app;
   return {
     ...app,
@@ -29,7 +29,8 @@ test('each jury student starts with a ready, a locked and an active capsule', as
 });
 
 test('seeding again adds nothing and keeps the progress made in between', async () => {
-  const { db, config, dump, send, states } = await setup();
+  // Keep the analysis queued while we verify that reseeding preserves progress.
+  const { db, config, dump, send, states } = await setup({ llmReady: true, enqueue() {} });
   seed(db, config);
   const initial = dump();
   seed(db, config);
