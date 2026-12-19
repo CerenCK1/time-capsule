@@ -6,6 +6,7 @@ TimeCapsule AI'ın nasıl kurulacağını anlatır. Ürünün ne yaptığı ve k
 |---|---|---|
 | Bu dosya | Genel yapı, kararlar, klasörler, durumlar, ekranlar, demo, sunucu, iş bölümü | Herkes |
 | [veritabani-ve-api.md](veritabani-ve-api.md) | Tablolar, API uçları, örnek yanıtlar | Herkes |
+| [api-ornekleri.md](api-ornekleri.md) | Çalışan uçların örnek istek, yanıt ve hataları | Herkes |
 | [agent.md](agent.md) | Araçlar, karar noktaları, puanlama, Gemini kullanımı | Ceren |
 | [gorevler/](gorevler/README.md) | Kim, neyi, hangi sırayla yapacak | Herkes |
 | [graphify.md](graphify.md) | Projenin bilgi grafı ve Claude Code ile kullanımı | Herkes |
