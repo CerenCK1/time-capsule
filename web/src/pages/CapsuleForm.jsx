@@ -101,11 +101,11 @@ function Form({ capsule, classes, onSaved }) {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <header>
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink">
+        <Link to="/" className="-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden="true" />
           Kapsüller
         </Link>
-        <h1 className="mt-3 text-3xl font-extrabold">{capsule ? 'Taslağı düzenle' : 'Yeni kapsül'}</h1>
+        <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{capsule ? 'Taslağı düzenle' : 'Yeni kapsül'}</h1>
         <p className="mt-2 text-ink-soft">
           Öğrenciler soruyu şimdi ve açılış gününde yanıtlar. İki yanıt arasındaki gelişimi birlikte görürsünüz.
         </p>
