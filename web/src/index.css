@@ -1,1 +1,117 @@
+@import "@fontsource-variable/manrope";
 @import "tailwindcss";
+
+/*
+  TimeCapsule AI design tokens.
+  Brand: deep cobalt (the sealed capsule) with a warm coral accent (the moment it opens).
+  Fixed meaning across every screen:
+    first answer  -> gray  (first-*)
+    second answer -> green (second-*)
+    warning       -> amber (warn-*)
+    error         -> red   (danger-*)
+*/
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-paper: #f6f5f1;
+  --color-surface: #ffffff;
+  --color-line: #e4e2db;
+  --color-line-strong: #cfccc2;
+  --color-ink: #16181d;
+  --color-ink-soft: #4a4e57;
+  --color-ink-faint: #7a7e87;
+
+  --color-brand-50: #eef1ff;
+  --color-brand-100: #dde3ff;
+  --color-brand-200: #bcc8ff;
+  --color-brand-500: #3a55e6;
+  --color-brand-600: #2a42cc;
+  --color-brand-700: #2234a3;
+  --color-brand-900: #141d5c;
+
+  --color-coral-50: #fff1ec;
+  --color-coral-100: #ffe0d5;
+  --color-coral-500: #ff6a45;
+  --color-coral-600: #e8532f;
+
+  --color-first-50: #f2f2f3;
+  --color-first-100: #e4e5e8;
+  --color-first-400: #9a9ea8;
+  --color-first-500: #7c808b;
+  --color-first-700: #4b4f58;
+
+  --color-second-50: #e9f8f0;
+  --color-second-100: #ccefdc;
+  --color-second-400: #3cc286;
+  --color-second-500: #18a468;
+  --color-second-700: #0d6b44;
+
+  --color-warn-50: #fff7e0;
+  --color-warn-100: #ffecb3;
+  --color-warn-500: #e5a000;
+  --color-warn-700: #8a5a00;
+
+  --color-danger-50: #fdeeee;
+  --color-danger-100: #fad4d4;
+  --color-danger-500: #dc3b3b;
+  --color-danger-600: #c02a2a;
+  --color-danger-700: #9b1f1f;
+
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
+
+  --shadow-card: 0 1px 2px rgb(22 24 29 / 0.04), 0 4px 16px -6px rgb(22 24 29 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(22 24 29 / 0.05), 0 16px 32px -12px rgb(22 24 29 / 0.18);
+  --shadow-dialog: 0 24px 64px -16px rgb(20 29 92 / 0.35);
+
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3 {
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-brand-100);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

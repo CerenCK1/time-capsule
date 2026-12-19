@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider, useAuth } from './auth.jsx'
 import Layout from './components/Layout.jsx'
+import { LogoMark } from './components/Logo.jsx'
+import { Button, ErrorState, Spinner } from './components/ui/index.js'
 import Login from './Login.jsx'
 import StudentHome from './pages/StudentHome.jsx'
 import StudentCapsule from './pages/StudentCapsule.jsx'
@@ -8,6 +10,7 @@ import Report from './pages/Report.jsx'
 import TeacherHome from './pages/TeacherHome.jsx'
 import TeacherCapsule from './pages/TeacherCapsule.jsx'
 import CapsuleForm from './pages/CapsuleForm.jsx'
+import DesignSystem from './pages/DesignSystem.jsx'
 
 export default function App() {
   return (
@@ -15,6 +18,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/giris" element={<GuestOnly><Login /></GuestOnly>} />
+          {import.meta.env.DEV && <Route path="/tasarim" element={<DesignSystem />} />}
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route index element={<ByRole student={<StudentHome />} teacher={<TeacherHome />} />} />
             <Route path="kapsul/yeni" element={<ByRole student={<Navigate to="/" replace />} teacher={<CapsuleForm />} />} />
@@ -33,21 +37,24 @@ function RequireAuth({ children }) {
   const { user, me, meError, loading, refreshMe, logout } = useAuth()
   const location = useLocation()
 
-  if (loading) return <FullScreenMessage>Yükleniyor…</FullScreenMessage>
+  if (loading) return <FullScreenLoading />
   if (!user) return <Navigate to="/giris" replace state={{ from: location }} />
   if (!me) {
     return (
-      <FullScreenMessage>
-        <p className="text-slate-700">{meError?.message ?? 'Hesap bilgileri alınamadı.'}</p>
-        <div className="mt-4 flex justify-center gap-2">
-          <button onClick={refreshMe} className="rounded-lg bg-slate-900 px-3 py-1.5 text-white">
-            Tekrar dene
-          </button>
-          <button onClick={logout} className="rounded-lg border border-slate-300 px-3 py-1.5">
-            Çıkış yap
-          </button>
+      <div className="grid min-h-screen place-items-center p-4">
+        <div>
+          <ErrorState
+            title="Hesabın açılamadı"
+            message={meError?.message ?? 'Hesap bilgileri alınamadı.'}
+            onRetry={refreshMe}
+          />
+          <div className="-mt-8 text-center">
+            <Button variant="ghost" onClick={logout}>
+              Çıkış yap
+            </Button>
+          </div>
         </div>
-      </FullScreenMessage>
+      </div>
     )
   }
   return children
@@ -57,7 +64,7 @@ function RequireAuth({ children }) {
 function GuestOnly({ children }) {
   const { user } = useAuth()
   const location = useLocation()
-  if (user === undefined) return <FullScreenMessage>Yükleniyor…</FullScreenMessage>
+  if (user === undefined) return <FullScreenLoading />
   if (user) return <Navigate to={location.state?.from?.pathname ?? '/'} replace />
   return children
 }
@@ -67,6 +74,13 @@ function ByRole({ student, teacher }) {
   return me.role === 'teacher' ? teacher : student
 }
 
-function FullScreenMessage({ children }) {
-  return <div className="grid min-h-screen place-items-center p-8 text-center text-slate-500">{children}</div>
+function FullScreenLoading() {
+  return (
+    <div className="grid min-h-screen place-items-center">
+      <div className="flex flex-col items-center gap-4 text-brand-600">
+        <LogoMark className="size-12 animate-pulse" />
+        <Spinner />
+      </div>
+    </div>
+  )
 }
