@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { useApi } from '../useApi.js'
+import { usePageTitle } from '../usePageTitle.js'
 import { RESULT_LABELS, label } from '../labels.js'
 import { formatDate } from '../components/student/time.js'
 import ClassSummary from '../components/teacher/ClassSummary.jsx'
@@ -18,6 +19,7 @@ const RESULT_TONES = { gelisti: 'success', geriledi: 'warning', inceleniyor: 'wa
 export default function TeacherCapsule() {
   const { id } = useParams()
   const { data: capsule, error, loading, reload } = useApi(`/api/capsules/${id}`, REFRESH)
+  usePageTitle(capsule?.title)
 
   if (loading) return <Loading />
   if (!capsule) return <ErrorState title="Kapsül açılamadı" message={error.message} onRetry={reload} />
@@ -27,11 +29,11 @@ export default function TeacherCapsule() {
   return (
     <div className="space-y-8">
       <header>
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink">
+        <Link to="/" className="-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden="true" />
           Kapsüller
         </Link>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+        <div className="mt-1 flex flex-wrap items-center gap-3">
           <h1 className="text-3xl font-extrabold sm:text-4xl">{capsule.title}</h1>
           <StateBadge state={capsule.status} />
         </div>

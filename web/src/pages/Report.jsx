@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, RotateCw } from 'lucide-react'
 import { apiFetch } from '../api.js'
 import { useApi } from '../useApi.js'
+import { usePageTitle } from '../usePageTitle.js'
 import AgentSteps from '../components/report/AgentSteps.jsx'
 import AnswerCompare from '../components/report/AnswerCompare.jsx'
 import ConceptList from '../components/report/ConceptList.jsx'
@@ -23,6 +24,7 @@ export default function Report() {
   const { data: report, error, loading, reload } = useApi(`/api/analyses/${analysisId}`, {
     intervalMs: polling ? POLL_MS : undefined,
   })
+  usePageTitle(report ? `${report.capsule.title} raporu` : 'Rapor')
 
   // Stop polling once the analysis has finished; start again after a retry.
   const running = report ? RUNNING.includes(report.status) : true

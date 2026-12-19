@@ -1,12 +1,15 @@
 import { useCallback, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowLeft, CalendarX2, FastForward, Lock, Unlock } from 'lucide-react'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { useApi } from '../useApi.js'
+import { usePageTitle } from '../usePageTitle.js'
 import CapsuleScene from '../components/brand/CapsuleScene.jsx'
 import AnswerForm from '../components/student/AnswerForm.jsx'
+import CapsuleOpening from '../components/student/CapsuleOpening.jsx'
 import Countdown from '../components/student/Countdown.jsx'
 import { formatDate } from '../components/student/time.js'
 import { Alert, Button, Card, EmptyState, ErrorState, Spinner, StateBadge } from '../components/ui/index.js'
@@ -16,7 +19,19 @@ export default function StudentCapsule() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { data: capsule, error, loading, reload } = useApi(`/api/capsules/${id}`)
+  usePageTitle(capsule?.title)
   const [justLocked, setJustLocked] = useState(false)
+
+  // The opening animation plays once per opened capsule. The first answer's time is in the
+  // key so it plays again after a demo reset.
+  const still = useReducedMotion()
+  const [dismissed, setDismissed] = useState(null)
+  const openingKey = capsule?.state === 'ready' ? `tc-opened-${capsule.id}-${capsule.firstSubmittedAt}` : null
+  const showOpening = Boolean(openingKey) && !still && dismissed !== openingKey && !localStorage.getItem(openingKey)
+  const finishOpening = useCallback(() => {
+    localStorage.setItem(openingKey, '1')
+    setDismissed(openingKey)
+  }, [openingKey])
 
   const submitted = useCallback(
     (result) => {
@@ -57,6 +72,13 @@ export default function StudentCapsule() {
 
   return (
     <div className="mx-auto max-w-3xl">
+      {/* Portal: the page's enter animation uses transform, which would trap a fixed overlay. */}
+      {createPortal(
+        <AnimatePresence>
+          {showOpening && <CapsuleOpening key={openingKey} title={capsule.title} onDone={finishOpening} />}
+        </AnimatePresence>,
+        document.body,
+      )}
       <BackLink />
       <header className="mt-1 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
