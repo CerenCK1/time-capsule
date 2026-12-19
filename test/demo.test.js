@@ -24,11 +24,15 @@ async function setup(t, { demoMode = true } = {}) {
   const post = (path, as, body) => request(`/api/${path}`, { as, method: 'POST', body });
   return {
     db,
+    request,
     id: (uid) => db.prepare('SELECT id FROM users WHERE firebase_uid = ?').pluck().get(uid),
     open: (as, body) => post('demo/open', as, body),
     reset: (as) => post('demo/reset', as),
     answer: (as, capsuleId) => post(`capsules/${capsuleId}/responses`, as, { text: 'Levhalar hareket eder.', confidence: 80 }),
-    states: async (as) => (await request('/api/capsules', { as })).body.map((capsule) => capsule.state),
+    sample: (as, capsuleId) => request(`/api/demo/sample/${capsuleId}`, { as }),
+    // Only the 9-A class: the other demo classes follow the same rules.
+    states: async (as) => (await request('/api/capsules', { as })).body
+      .filter(({ className }) => className === '9-A').map((capsule) => capsule.state),
   };
 }
 
@@ -102,10 +106,10 @@ test('a student who is not a demo account keeps their work', async (t) => {
 test('a teacher takes back only their own review decisions', async (t) => {
   const { db, id, reset } = await setup(t);
   db.exec(`
-    INSERT INTO classes (id, teacher_id, name, subject, level, join_code) VALUES (2, ${id('other')}, '9-B', 'Fen', '9', 'B');
-    INSERT INTO capsules (id, class_id, title, question, outcome, opens_at, status) VALUES (9, 2, 'x', 'x', 'x', '2026-01-01', 'published');
+    INSERT INTO classes (id, teacher_id, name, subject, level, join_code) VALUES (90, ${id('other')}, '9-B', 'Fen', '9', 'B');
+    INSERT INTO capsules (id, class_id, title, question, outcome, opens_at, status) VALUES (90, 90, 'x', 'x', 'x', '2026-01-01', 'published');
   `);
-  for (const [analysisId, capsuleId] of [[1, CLIMATE], [2, 9]]) {
+  for (const [analysisId, capsuleId] of [[1, CLIMATE], [2, 90]]) {
     db.exec(`
       INSERT INTO analyses (id, capsule_id, student_id, status) VALUES (${analysisId}, ${capsuleId}, ${id('ada')}, 'completed');
       INSERT INTO scores (analysis_id, round, criterion, ai_score, reliability, teacher_score, teacher_note, reviewed_at)
@@ -130,7 +134,33 @@ test('a teacher takes back only their own review decisions', async (t) => {
 });
 
 test('demo endpoints do not exist outside demo mode', async (t) => {
-  const { open, reset } = await setup(t, { demoMode: false });
+  const { open, reset, sample } = await setup(t, { demoMode: false });
+  assertError(await sample('ada', PLANTS), 404, 'not_found');
   assertError(await open('ada', { capsuleId: QUAKES }), 404, 'not_found');
   assertError(await reset('ada'), 404, 'not_found');
+});
+
+test('the ready-made answer follows the round and never shows the first response', async (t) => {
+  const { db, open, sample, answer, request } = await setup(t);
+  assertError(await sample('ada', QUAKES), 409, 'not_answerable');
+  const first = await sample('ada', PLANTS);
+  assert.equal(first.status, 200);
+
+  await open('ada', { capsuleId: QUAKES });
+  for (const { id, state } of (await request('/api/capsules', { as: 'ada' })).body) {
+    const { status, body } = await sample('ada', id);
+    if (state === 'locked') assert.equal(status, 409);
+    else {
+      assert.equal(status, 200);
+      const saved = db.prepare('SELECT text FROM responses WHERE capsule_id = ? AND round = 1').pluck().all(id);
+      assert.ok(body.text && Number.isInteger(body.confidence) && !saved.includes(body.text));
+    }
+  }
+
+  await answer('ada', QUAKES);
+  assertError(await sample('ada', QUAKES), 409, 'not_answerable');
+  assertError(await sample('teacher', PLANTS), 403, 'forbidden');
+  assertError(await sample('outsider', PLANTS), 403, 'forbidden');
+  db.prepare("UPDATE capsules SET title = 'Başka' WHERE id = ?").run(PLANTS);
+  assertError(await sample('ada', PLANTS), 404, 'not_found');
 });

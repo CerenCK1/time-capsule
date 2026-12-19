@@ -229,6 +229,7 @@ LIMIT 3;
 | Metot ve yol | Kim | Ne yapar? |
 |---|---|---|
 | `POST /api/demo/open` | Herkes | `{ capsuleId, studentId? }`: o öğrenci için açılış gününü gelmiş sayar. Öğrenci yalnızca kendisi için kullanabilir. Durum `locked` değilse `409` döner. |
+| `GET /api/demo/sample/:capsuleId` | Öğrenci | Formu dolduracak hazır cevap. Turu sunucu belirler. Yanıt verilemeyen durumda `409`, hazır cevap yoksa `404` döner. |
 | `POST /api/demo/reset` | Herkes | Öğrenci kendi demo kaydını, öğretmen sınıfındaki onay ve öneri kararlarını ilk hâline döndürür. Analiz sürerken `409` döner. |
 
 **Süre kalırsa:** `POST /api/classes` (sınıf oluşturma), `GET /api/students/:id/knowledge-map` (bilgi ağı).
@@ -337,6 +338,7 @@ Diğer uçların kısa yanıtları:
 | `PATCH /api/suggestions/:id` | `{ "id": 4, "status": "kabul" }` |
 | `POST /api/analyses/:id/retry` | `202`, `{ "analysisId": 12, "status": "queued" }` |
 | `POST /api/demo/open` | `{ "state": "ready" }` |
+| `GET /api/demo/sample/:capsuleId` | `{ "text": "...", "confidence": 85 }` |
 | `POST /api/demo/reset` | `{ "ok": true }` |
 
 `GET /api/capsules`, öğrenci:

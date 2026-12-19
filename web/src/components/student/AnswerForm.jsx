@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Send } from 'lucide-react'
+import { Send, WandSparkles } from 'lucide-react'
 import { apiFetch } from '../../api.js'
+import { useAuth } from '../../auth.jsx'
+import { useApi } from '../../useApi.js'
 import { Alert, Button, ConfirmDialog, Field, Textarea } from '../ui/index.js'
 import ConfidenceSlider from './ConfidenceSlider.jsx'
 import { confidenceWord } from './confidence.js'
@@ -30,6 +32,9 @@ function saveDraft(key, text) {
 // Answer form for the first (state "active") or second (state "ready") response.
 // The server decides the round; `round` here only picks the wording and the draft slot.
 export default function AnswerForm({ capsuleId, round, onSubmitted }) {
+  const { me } = useAuth()
+  // Only in demo mode, and only for capsules that have a ready-made answer.
+  const { data: sample } = useApi(me.demo ? `/api/demo/sample/${capsuleId}` : null)
   const key = draftKey(capsuleId, round)
   const [text, setText] = useState(() => loadDraft(key))
   const [confidence, setConfidence] = useState(null)
@@ -42,6 +47,12 @@ export default function AnswerForm({ capsuleId, round, onSubmitted }) {
     setText(value)
     saveDraft(key, value)
     if (errors.text) setErrors((e) => ({ ...e, text: undefined }))
+  }
+
+  function fillSample() {
+    change(sample.text)
+    setConfidence(sample.confidence)
+    setErrors({})
   }
 
   function review(e) {
@@ -77,6 +88,16 @@ export default function AnswerForm({ capsuleId, round, onSubmitted }) {
 
   return (
     <form onSubmit={review} className="space-y-6" noValidate>
+      {sample && (
+        <div className="flex flex-col gap-3 rounded-control bg-brand-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-brand-900">
+            <strong>Demo:</strong> Yazmak yerine hazır bir cevapla doldurabilirsin.
+          </p>
+          <Button variant="secondary" icon={WandSparkles} onClick={fillSample} className="shrink-0">
+            Hazır cevapla doldur
+          </Button>
+        </div>
+      )}
       <Field
         label={round === 2 ? 'İkinci yanıtın' : 'Yanıtın'}
         hint="Kendi cümlelerinle, bildiğin kadarıyla açıkla. Bilmediğin yeri de yazabilirsin."

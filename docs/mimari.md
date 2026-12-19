@@ -203,17 +203,18 @@ Jüri 19:00 ile 19:45 arasında uygulamayı takım yanında olmadan dener. `DEMO
 | Depremler: "Depremler neden meydana gelir?" | 15 Ocak 2027 | `locked`: geri sayımı görür, "Açılış gününe git" ile açar |
 | Fotosentez: "Bitkiler besinini nasıl üretir?" | 19 Mart 2027 | `active`: ilk yanıtını kendisi yazar |
 
-İlk kapsülde altı kurgusal öğrencinin iki yanıtı da bulunur: gelişen, yanlışı süren (iki öğrenci), "bilmiyorum" ile başlayan, gerileyen ve konu dışı yazan. Böylece sınıf özeti dolu görünür ve agent'ın farklı yollar izlediği gösterilebilir.
+İlk kapsülde altı kurgusal öğrencinin iki yanıtı da bulunur: gelişen, yanlışı süren (iki öğrenci), "bilmiyorum" ile başlayan, gerileyen ve konu dışı yazan. Böylece sınıf özeti dolu görünür ve agent'ın farklı yollar izlediği gösterilebilir. Fizik ve biyolojinin ilk kapsüllerinde de üçer kurgusal öğrenci vardır.
 
 Seed yalnızca yanıtları yazar. Raporları `npm run seed -- --analyze` ile **gerçek agent** üretir, elle yazılmış puan kullanılmaz. Öğrenciler sırayla analiz edilir, çünkü agent bir yanlışın sınıfta yaygın olduğunu daha önce biten raporlardan anlar.
 
-Sunumda README'de olmayan ayrı bir öğrenci hesabı kullanın ve onu da `DEMO_STUDENT_UIDS` listesine ekleyin. Öğretmen hesabı ortaktır, çünkü seed tek bir sınıf kurar: sunumdan önce "Baştan başla" ile onayları geri alın. Firebase oturumu aynı tarayıcının sekmelerinde ortaktır, bu yüzden öğretmeni normal pencerede, öğrenciyi gizli pencerede açın.
+Sunumda README'de olmayan ayrı bir öğrenci hesabı kullanın ve onu da `DEMO_STUDENT_UIDS` listesine ekleyin. Öğretmen hesabı ortaktır, çünkü seed bütün demo sınıflarını (9-A Coğrafya, 10-B Fizik, 11-A Biyoloji) ona bağlar: sunumdan önce "Baştan başla" ile onayları geri alın. Firebase oturumu aynı tarayıcının sekmelerinde ortaktır, bu yüzden öğretmeni normal pencerede, öğrenciyi gizli pencerede açın.
 
 ## 7. Ortam değişkenleri ve sunucu
 
 | Değişken | Yerelde | Sunucuda |
 |---|---|---|
 | `GEMINI_API_KEY` | `.env` | `$APP_DIR/.env` |
+| `GEMINI_BACKUP_KEYS` | İsteğe bağlı yedek anahtarlar, virgülle. İlki yanıt vermezse sırayla denenir. | `$APP_DIR/.env` |
 | `GEMINI_MODEL` | Boş bırakılırsa `gemini-helium` | Aynı |
 | `DB_PATH` | Boş bırakılırsa `data/app.db` | systemd verir: `/var/lib/time-capsule/app.db` |
 | `DEMO_MODE` | `true` | `true` |

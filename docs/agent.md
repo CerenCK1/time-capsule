@@ -123,6 +123,8 @@ Gerçek kodda `execute`, her çağrının başında ve sonunda `analysis_steps` 
 
 ## Gemini kullanımı
 
+Anahtar yanıt vermezse (`GEMINI_API_KEY`) `send()` sırayla `GEMINI_BACKUP_KEYS` içindekileri dener ve çalışanda kalır. Aşağıdaki örnek tek anahtarlı hâlidir.
+
 `src/agent/gemini.js`. Paket `@google/genai`, sürüm 3.12 veya üstü. Google yeni projeler için **Interactions API**'yi öneriyor, eski `generateContent` örneklerini kullanmayın:
 
 ```js

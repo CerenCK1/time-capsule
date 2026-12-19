@@ -1,12 +1,14 @@
 import { Router } from 'express';
 import { getStudentCapsule, getTeacherCapsule } from '../db/access.js';
+import { demoSample } from '../db/demoData.js';
 import { resetDemoStudent } from '../db/seed.js';
 import { studentState } from '../domain/capsuleState.js';
+import { requireRole } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errors.js';
 
 const isId = (value) => Number.isInteger(value) && value > 0;
 
-// Mounted only when DEMO_MODE is on, so both endpoints are 404 otherwise.
+// Mounted only when DEMO_MODE is on, so these endpoints are 404 otherwise.
 export function demoRouter({ db, config, now }) {
   const router = Router();
 
@@ -30,16 +32,32 @@ export function demoRouter({ db, config, now }) {
     return { capsule, studentId };
   }
 
-  router.post('/open', (req, res) => {
-    const { capsule, studentId } = findTarget(req.user, req.body);
+  // What studentState() needs to know about one student and capsule, except the analysis.
+  function progress(capsule, studentId) {
     const rounds = db.prepare('SELECT round FROM responses WHERE capsule_id = ? AND student_id = ?')
       .pluck().all(capsule.id, studentId);
     const demoOpen = Boolean(
       db.prepare('SELECT 1 FROM demo_openings WHERE capsule_id = ? AND student_id = ?').get(capsule.id, studentId),
     );
-    const student = { capsule, first: rounds.includes(1), second: rounds.includes(2), now: now() };
+    return { capsule, first: rounds.includes(1), second: rounds.includes(2), demoOpen, now: now() };
+  }
+
+  // A ready-made answer to fill in the form with. The student still sends it, and the agent really analyzes it.
+  router.get('/sample/:capsuleId', requireRole('student'), (req, res) => {
+    const capsule = getStudentCapsule(db, req.user, req.params.capsuleId);
+    const round = { active: 1, ready: 2 }[studentState(progress(capsule, req.user.id))];
+    if (!round) throw new HttpError(409, 'not_answerable', 'Bu kapsüle şu an yanıt verilemez.');
+    const joinCode = db.prepare('SELECT join_code FROM classes WHERE id = ?').pluck().get(capsule.class_id);
+    const sample = demoSample(joinCode, capsule.title, round);
+    if (!sample) throw new HttpError(404, 'not_found', 'Bu kapsül için hazır cevap yok.');
+    res.json({ text: sample[0], confidence: sample[1] });
+  });
+
+  router.post('/open', (req, res) => {
+    const { capsule, studentId } = findTarget(req.user, req.body);
+    const student = progress(capsule, studentId);
     // Without a first response, moving the day would only turn the capsule into "missed".
-    if (studentState({ ...student, demoOpen }) !== 'locked') {
+    if (studentState(student) !== 'locked') {
       throw new HttpError(409, 'not_locked', 'Yalnızca ilk yanıtı verilmiş, kilitli kapsül açılabilir.');
     }
     db.prepare('INSERT INTO demo_openings (capsule_id, student_id) VALUES (?, ?)').run(capsule.id, studentId);

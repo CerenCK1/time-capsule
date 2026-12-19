@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { demoCapsules } from '../src/db/demoData.js';
+import { demoClasses } from '../src/db/demoData.js';
 import { resetDemoStudent, seed } from '../src/db/seed.js';
 import { makeApp } from './helpers.js';
 
@@ -19,9 +19,12 @@ async function setup(queue) {
   };
 }
 
-const INITIAL = [['İklim Değişikliği', 'ready'], ['Depremler', 'locked'], ['Fotosentez', 'active']];
+const INITIAL = [
+  ['İklim Değişikliği', 'ready'], ['Serbest Düşme', 'ready'], ['Virüsler ve Antibiyotik', 'ready'],
+  ['Depremler', 'locked'], ['Elektrik Akımı', 'locked'], ['Fotosentez', 'active'], ['Hücre Solunumu', 'active'],
+];
 
-test('each jury student starts with a ready, a locked and an active capsule', async () => {
+test('each jury student starts with ready, locked and active capsules in three subjects', async () => {
   const { db, config, states } = await setup();
   seed(db, config);
   assert.deepEqual(await states('jury1'), INITIAL);
@@ -53,22 +56,24 @@ test('accounts that signed in before the seed keep their name, and the teacher g
   assert.deepEqual([teacher.name, teacher.role], ['teacher', 'teacher']);
   const jury = (await request('/api/me', { as: 'jury1' })).body;
   assert.deepEqual([jury.name, jury.role], ['jury1', 'student']);
-  const [cls] = (await request('/api/classes', { as: 'teacher' })).body;
-  assert.deepEqual([cls.name, cls.joinCode, cls.studentCount], ['9-A', 'IKLIM9', 8]);
+  const classes = (await request('/api/classes', { as: 'teacher' })).body;
+  assert.deepEqual(classes.map((c) => [c.name, c.subject, c.joinCode, c.studentCount]).sort(), [
+    ['10-B', 'Fizik', 'FIZIK10', 5], ['11-A', 'Biyoloji', 'BIYO11', 5], ['9-A', 'Coğrafya', 'IKLIM9', 8],
+  ]);
 });
 
-test('the six fictional students have both responses and no made-up report', async () => {
+test('the fictional students have both responses and no made-up report', async () => {
   const { db, config } = await setup();
   seed(db, config);
   const rows = db.prepare(`
     SELECT u.name, r.round, r.text, r.confidence FROM responses r JOIN users u ON u.id = r.student_id
     WHERE u.firebase_uid IS NULL ORDER BY u.id, r.round
   `).all();
-  assert.deepEqual(rows, demoCapsules[0].students.flatMap(({ name, first, second }) => [
+  assert.deepEqual(rows, demoClasses.flatMap(({ capsules }) => capsules.flatMap(({ students }) => students)).flatMap(({ name, first, second }) => [
     { name, round: 1, text: first[0], confidence: first[1] },
     { name, round: 2, text: second[0], confidence: second[1] },
   ]));
-  assert.equal(rows.length, 12);
+  assert.equal(rows.length, 24);
   for (const table of ['analyses', 'scores']) assert.equal(db.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get(), 0);
 });
 
@@ -88,6 +93,18 @@ test('resetDemoStudent restores one student and leaves the others alone', async 
   assert.deepEqual(await states('jury1'), INITIAL);
   assert.deepEqual(await states('jury2'), other);
   assert.equal(db.prepare('SELECT COUNT(*) FROM suggestions').pluck().get(), 1);
+});
+
+test('seeding a database from before the new classes adds them', async () => {
+  const { db, config, states, userId } = await setup();
+  seed(db, config);
+  db.exec(`
+    DELETE FROM responses WHERE capsule_id > 3; DELETE FROM capsules WHERE id > 3; DELETE FROM classes WHERE id > 1;
+  `);
+  resetDemoStudent(db, userId('jury1'), config); // works before the new classes exist
+  assert.equal((await states('jury1')).length, 3);
+  seed(db, config);
+  assert.deepEqual(await states('jury1'), INITIAL);
 });
 
 test('resetDemoStudent refuses accounts that are not demo students', async () => {
