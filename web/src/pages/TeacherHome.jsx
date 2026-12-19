@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { useApi } from '../useApi.js'
+import { usePageTitle } from '../usePageTitle.js'
 import { formatDate } from '../components/student/time.js'
 import ReviewList from '../components/teacher/ReviewList.jsx'
 import { Alert, Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, StateBadge } from '../components/ui/index.js'
@@ -12,6 +13,7 @@ export default function TeacherHome() {
   const { me } = useAuth()
   const capsules = useApi('/api/capsules')
   const classes = useApi('/api/classes')
+  usePageTitle('Kapsüller')
   const [resets, setResets] = useState(0) // remounts the review list, which loads its own data
 
   if (capsules.loading || classes.loading) return <Skeleton />

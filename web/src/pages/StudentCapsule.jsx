@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarX2, FastForward, Lock, Unlock } from 'lucide-react'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { useApi } from '../useApi.js'
+import { usePageTitle } from '../usePageTitle.js'
 import CapsuleScene from '../components/brand/CapsuleScene.jsx'
 import AnswerForm from '../components/student/AnswerForm.jsx'
 import Countdown from '../components/student/Countdown.jsx'
@@ -16,6 +17,7 @@ export default function StudentCapsule() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { data: capsule, error, loading, reload } = useApi(`/api/capsules/${id}`)
+  usePageTitle(capsule?.title)
   const [justLocked, setJustLocked] = useState(false)
 
   const submitted = useCallback(

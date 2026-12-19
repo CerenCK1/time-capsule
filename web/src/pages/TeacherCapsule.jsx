@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { useApi } from '../useApi.js'
+import { usePageTitle } from '../usePageTitle.js'
 import { RESULT_LABELS, label } from '../labels.js'
 import { formatDate } from '../components/student/time.js'
 import ClassSummary from '../components/teacher/ClassSummary.jsx'
@@ -18,6 +19,7 @@ const RESULT_TONES = { gelisti: 'success', geriledi: 'warning', inceleniyor: 'wa
 export default function TeacherCapsule() {
   const { id } = useParams()
   const { data: capsule, error, loading, reload } = useApi(`/api/capsules/${id}`, REFRESH)
+  usePageTitle(capsule?.title)
 
   if (loading) return <Loading />
   if (!capsule) return <ErrorState title="Kapsül açılamadı" message={error.message} onRetry={reload} />

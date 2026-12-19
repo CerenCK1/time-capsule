@@ -5,6 +5,7 @@ import AuthCard from '../components/landing/AuthCard.jsx'
 import HeroStage from '../components/landing/HeroStage.jsx'
 import Journey from '../components/landing/Journey.jsx'
 import ReportPreview from '../components/landing/ReportPreview.jsx'
+import { usePageTitle } from '../usePageTitle.js'
 
 const rise = (delay) => ({
   initial: { opacity: 0, y: 24 },
@@ -14,6 +15,7 @@ const rise = (delay) => ({
 
 // Landing page at /giris: the product in one look, sign-in and the one-click demo.
 export default function Login() {
+  usePageTitle('Giriş')
   return (
     <div className="min-h-screen bg-paper">
       <section className="relative isolate overflow-hidden bg-night text-white">

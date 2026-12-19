@@ -5,6 +5,7 @@ import { ArrowRight, RotateCcw, School, Unlock } from 'lucide-react'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { useApi } from '../useApi.js'
+import { usePageTitle } from '../usePageTitle.js'
 import CapsuleScene from '../components/brand/CapsuleScene.jsx'
 import CapsuleCard from '../components/student/CapsuleCard.jsx'
 import JoinClass from '../components/student/JoinClass.jsx'
@@ -24,6 +25,7 @@ export default function StudentHome() {
   const { me } = useAuth()
   const capsules = useApi('/api/capsules')
   const classes = useApi('/api/classes')
+  usePageTitle('Kapsüllerim')
 
   function reload() {
     capsules.reload()
