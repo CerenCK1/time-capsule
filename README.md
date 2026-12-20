@@ -4,7 +4,7 @@
 
 - **Team number** — Group 6
 - **Team members** — [Egemen Özyürek](https://github.com/tegemenozyurek), [Umut Yılmaz](https://github.com/umutyilmaz7), Ceren Kaya
-- **Live app URL** — [group6.gdgoncampusyu.com](http://group6.gdgoncampusyu.com)
+- **Live app URL** — [timecapsule-ai.web.app](https://timecapsule-ai.web.app)
 - **Event** — GDG Agentic Hackathon, GDG on Campus Yaşar University
 
 ![Sign-in page with the opening capsule and one-click demo buttons](docs/ekranlar/giris.jpg)
